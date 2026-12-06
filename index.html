@@ -121,7 +121,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .metr-linha input{flex:1;min-width:0;text-align:center;font-size:1.15rem!important;font-weight:700}
 .btn.mini{padding:10px 14px;font-weight:700;min-width:56px}
 .trena-msg{font-size:.85rem;color:var(--miss);font-weight:600;min-height:1em}
-.medir-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.medir-btns{display:grid;grid-template-columns:1fr;gap:8px}
 .medir-btns .btn{padding:12px 8px;font-size:.92rem}
 .metr-det{font-size:.85rem;color:var(--muted);min-height:1em}
 /* telas de medição */
@@ -216,7 +216,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
       </div>
       <div class="medir-btns">
         <button type="button" class="btn" id="mapa-btn">🗺️ Medir no mapa</button>
-        <button type="button" class="btn" id="trechos-btn">📏 Medir por trechos</button>
       </div>
       <span class="metr-det" id="metr-det"></span>
       <span class="trena-msg" id="trena-msg" aria-live="polite"></span>
@@ -252,18 +251,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <p class="note">As fotos e o relatório ficam salvos neste celular enquanto você trabalha. Se o app fechar, é só abrir de novo que a visita continua de onde parou. Só apaga quando você tocar em "Nova visita".</p>
   </div>
 
-</div>
-
-<div class="folha" id="tr-folha" hidden>
-  <div class="folha-top"><button type="button" class="btn" id="tr-sair">Cancelar</button><b>Medir por trechos</b><button type="button" class="btn primary" id="tr-usar">Usar</button></div>
-  <div class="folha-corpo">
-    <p class="note">Meça cada trecho reto do caminho do cabo (gerador → curvas → quadro) e digite em metros.</p>
-    <div id="tr-lista" style="display:flex;flex-direction:column;gap:8px"></div>
-    <button type="button" class="btn" id="tr-add">＋ Adicionar trecho</button>
-    <span class="sub">Folga</span>
-    <div class="folgas" id="tr-folgas"></div>
-    <div class="tr-total"><b id="tr-total">0,0 m</b><span id="tr-conta">Some os trechos</span></div>
-  </div>
 </div>
 
 <div class="folha" id="mp-folha" hidden>
@@ -842,41 +829,6 @@ $("metr-mais").addEventListener("click",()=>setDet(""));
 function abrirFolha(id){ $(id).hidden=false; document.body.style.overflow="hidden"; }
 function fecharFolha(id){ $(id).hidden=true; document.body.style.overflow=""; }
 
-/* ---------- medir por trechos ---------- */
-let trechos=[], folga=0;
-function lerNum(v){ const n=parseFloat(String(v||"").replace(",",".").replace(/[^\d.]/g,"")); return isNaN(n)?0:n; }
-function contaTrechos(){
-  const soma=trechos.reduce((a,b)=>a+lerNum(b),0), tot=soma*(1+folga/100);
-  $("tr-total").textContent=fmt(tot);
-  const n=trechos.filter(t=>lerNum(t)>0).length;
-  $("tr-conta").textContent=fmt(soma)+" em "+n+(n===1?" trecho":" trechos")+(folga?" + "+folga+"% de folga":" (sem folga)");
-  return {soma,tot,n};
-}
-function montarTrechos(){
-  const box=$("tr-lista"); box.innerHTML="";
-  trechos.forEach((v,i)=>{
-    const d=document.createElement("div"); d.className="tr-linha";
-    const nome=i===0?"Gerador →":(i===trechos.length-1&&trechos.length>1?"→ Quadro":"Trecho "+(i+1));
-    d.innerHTML='<span></span><input type="text" inputmode="decimal" placeholder="0,0"><em>m</em><button type="button" aria-label="Apagar trecho">✕</button>';
-    d.querySelector("span").textContent=nome;
-    const inp=d.querySelector("input"); inp.value=v; inp.id="tr-"+i;
-    inp.addEventListener("input",()=>{ trechos[i]=inp.value; contaTrechos(); });
-    d.querySelector("button").onclick=()=>{ trechos.splice(i,1); if(!trechos.length) trechos.push(""); montarTrechos(); };
-    box.appendChild(d);
-  });
-  const f=$("tr-folgas"); f.innerHTML="";
-  [0,5,10,15].forEach(p=>{ const b=document.createElement("button"); b.type="button"; b.textContent=p?("+"+p+"%"):"Sem folga";
-    b.setAttribute("aria-pressed",p===folga); b.onclick=()=>{ folga=p; montarTrechos(); }; f.appendChild(b); });
-  contaTrechos();
-}
-$("trechos-btn").onclick=()=>{ trenaMsg(""); if(!trechos.length) trechos=["",""]; abrirFolha("tr-folha"); montarTrechos(); setTimeout(()=>{ const e=$("tr-0"); if(e&&!e.value) e.focus(); },50); };
-$("tr-add").onclick=()=>{ trechos.push(""); montarTrechos(); const e=$("tr-"+(trechos.length-1)); if(e) e.focus(); };
-$("tr-sair").onclick=()=>fecharFolha("tr-folha");
-$("tr-usar").onclick=()=>{ const r=contaTrechos(); if(r.soma<=0){ $("tr-conta").textContent="Digite pelo menos um trecho."; return; }
-  fecharFolha("tr-folha"); porMetros(r.tot);
-  setDet(fmt(r.soma)+" em "+r.n+(r.n===1?" trecho":" trechos")+(folga?" + "+folga+"% de folga":""));
-  toast("Metragem: "+fmt(r.tot)+". Ajuste com −1 / +1 se precisar."); };
-
 /* ---------- medir no mapa de satélite ---------- */
 let leafP=null, mapa=null, mpPts=[], mpMarcas=[], mpLinha=null, mpEu=null;
 function carregarLeaflet(){
@@ -933,7 +885,7 @@ $("reset").onclick=()=>{ $("confirm").hidden=false; $("reset").hidden=true; };
 $("no").onclick=()=>{ $("confirm").hidden=true; $("reset").hidden=false; };
 $("yes").onclick=()=>{
   Object.keys(fotos).forEach(k=>{ salvar("foto:"+k,null); tirarFoto(k); }); inicio=0; salvar("inicio",null); $("recup").hidden=true;
-  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); setViab(""); setDesm(""); $("metr-det").textContent=""; trechos=[]; folga=0; mpPts=[]; if(mapa) mpDesenhar();
+  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); setViab(""); setDesm(""); $("metr-det").textContent=""; mpPts=[]; if(mapa) mpDesenhar();
   $("confirm").hidden=true; $("reset").hidden=false; $("fallback").hidden=true; render(); toast("Pronto para nova visita.");
 };
 
