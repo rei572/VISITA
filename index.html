@@ -121,19 +121,36 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .metr-linha input{flex:1;min-width:0;text-align:center;font-size:1.15rem!important;font-weight:700}
 .btn.mini{padding:10px 14px;font-weight:700;min-width:56px}
 .trena-msg{font-size:.85rem;color:var(--miss);font-weight:600;min-height:1em}
-/* trena: tela por cima da câmera, um tema só */
-.trena{position:fixed;inset:0;z-index:60;pointer-events:none;color:#fff;font-family:var(--body);display:flex;flex-direction:column;justify-content:space-between;
-  padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
-.trena-cima{display:flex;gap:8px;align-items:flex-start}
-.trena-top{pointer-events:auto;flex:1;min-width:0;background:rgba(0,0,0,.65);border-radius:14px;padding:10px 16px;text-align:center}
-.trena-top b{display:block;font-family:var(--display);font-size:2.4rem;line-height:1;font-variant-numeric:tabular-nums;color:#f2b628}
-.trena-top span{font-size:.9rem;color:#d9e1e8}
-.trena-mira{align-self:center;width:28px;height:28px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
-.trena-bot{pointer-events:auto;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
-.trena-bot button{font:inherit;font-weight:700;font-size:1rem;border:0;border-radius:12px;padding:16px 8px;background:rgba(26,33,41,.9);color:#fff}
-.trena-bot .marcar-pt{background:#f2b628;color:#1a1400;font-size:1.1rem}
-.trena-fim{pointer-events:auto;font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;background:#2ee59d;color:#062b18;font-size:1.05rem}
-.trena-sair{pointer-events:auto;flex:none;font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 12px;background:rgba(0,0,0,.65);color:#fff}
+.medir-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.medir-btns .btn{padding:12px 8px;font-size:.92rem}
+.metr-det{font-size:.85rem;color:var(--muted);min-height:1em}
+/* telas de medição */
+.folha{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.folha-top{display:flex;align-items:center;gap:8px;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));background:var(--surface);border-bottom:1px solid var(--line)}
+.folha-top b{flex:1;min-width:0;font-family:var(--display);font-size:1.25rem;letter-spacing:.03em;text-transform:uppercase}
+.folha-top .btn{padding:10px 14px}
+.folha-corpo{flex:1;min-height:0;overflow-y:auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px}
+.tr-linha{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center}
+.tr-linha span{font-weight:700;color:var(--muted);min-width:5.2em;font-size:.9rem}
+.tr-linha input{font:inherit;font-size:1.1rem;font-weight:700;text-align:center;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);min-width:0;width:100%}
+.tr-linha em{font-style:normal;color:var(--muted)}
+.tr-linha button{font:inherit;border:0;background:transparent;color:var(--miss);font-size:1.1rem;padding:8px;cursor:pointer}
+.folgas{display:flex;gap:6px;flex-wrap:wrap}
+.folgas button{flex:1;font:inherit;font-weight:700;padding:10px 4px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.folgas button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.tr-total{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tr-total b{font-family:var(--display);font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.tr-total span{color:var(--muted);font-size:.9rem}
+.sub{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+#mapa{flex:1;min-height:0;background:#1a2129}
+.mapa-info{position:absolute;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:500;background:rgba(13,17,22,.85);color:#fff;border-radius:12px;padding:8px 14px;text-align:center;pointer-events:none;max-width:calc(100% - 32px)}
+.mapa-info b{display:block;font-family:var(--display);font-size:2rem;line-height:1;color:#f2b628;font-variant-numeric:tabular-nums}
+.mapa-info span{font-size:.82rem}
+.mapa-bot{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:10px max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px));background:var(--surface);border-top:1px solid var(--line)}
+.mapa-bot .btn{padding:12px 6px}
+.pt-mapa{width:22px;height:22px;border-radius:50%;background:#ff2d2d;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);margin:-11px 0 0 -11px}
+.pt-mapa.ini{background:#2ee59d}
 .ed-lbl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#93a0ad;padding:2px 14px 0}
 .ed-chips{padding-top:6px;padding-bottom:6px}
 .chip-seta{display:flex;align-items:center;justify-content:center;width:58px;height:44px;padding:0}
@@ -197,8 +214,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
         <input id="f-metr" type="text" inputmode="decimal" placeholder="Ex.: 35">
         <button type="button" class="btn mini" id="metr-mais" aria-label="Mais 1 metro">+1</button>
       </div>
-      <button type="button" class="btn" id="trena-btn">📐 Medir com a trena</button>
+      <div class="medir-btns">
+        <button type="button" class="btn" id="mapa-btn">🗺️ Medir no mapa</button>
+        <button type="button" class="btn" id="trechos-btn">📏 Medir por trechos</button>
+      </div>
+      <span class="metr-det" id="metr-det"></span>
       <span class="trena-msg" id="trena-msg" aria-live="polite"></span>
+      <input type="hidden" id="f-metr-det">
     </div>
     <div class="metr3" id="box-mat" style="grid-column:1/-1">
       <label>🔩 Parafusos p/ emenda<input id="f-paraf" type="text" inputmode="numeric" placeholder="Qtd."></label>
@@ -232,19 +254,28 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 
 </div>
 
-<div class="trena" id="trena" hidden>
-  <div class="trena-cima">
-    <div class="trena-top"><b id="trena-total">0,0 m</b><span id="trena-info">Aponte para o chão no gerador e toque em Marcar ponto</span></div>
-    <button type="button" class="trena-sair" id="trena-sair">✕ Sair</button>
+<div class="folha" id="tr-folha" hidden>
+  <div class="folha-top"><button type="button" class="btn" id="tr-sair">Cancelar</button><b>Medir por trechos</b><button type="button" class="btn primary" id="tr-usar">Usar</button></div>
+  <div class="folha-corpo">
+    <p class="note">Meça cada trecho reto do caminho do cabo (gerador → curvas → quadro) e digite em metros.</p>
+    <div id="tr-lista" style="display:flex;flex-direction:column;gap:8px"></div>
+    <button type="button" class="btn" id="tr-add">＋ Adicionar trecho</button>
+    <span class="sub">Folga</span>
+    <div class="folgas" id="tr-folgas"></div>
+    <div class="tr-total"><b id="tr-total">0,0 m</b><span id="tr-conta">Some os trechos</span></div>
   </div>
-  <div class="trena-mira" aria-hidden="true"></div>
-  <div style="display:flex;flex-direction:column;gap:8px">
-    <button type="button" class="trena-fim" id="trena-fim">✅ Concluir e usar a medida</button>
-    <div class="trena-bot">
-      <button type="button" id="trena-desf">↶ Desfazer</button>
-      <button type="button" class="marcar-pt" id="trena-pt">＋ Marcar ponto</button>
-      <button type="button" id="trena-limp">Limpar</button>
-    </div>
+</div>
+
+<div class="folha" id="mp-folha" hidden>
+  <div class="folha-top"><button type="button" class="btn" id="mp-sair">Cancelar</button><b>Medir no mapa</b><button type="button" class="btn primary" id="mp-usar">Usar</button></div>
+  <div style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column">
+    <div id="mapa"></div>
+    <div class="mapa-info"><b id="mp-total">0,0 m</b><span id="mp-txt">Toque no gerador, nas curvas e no quadro</span></div>
+  </div>
+  <div class="mapa-bot">
+    <button type="button" class="btn" id="mp-desf">↶ Desfazer</button>
+    <button type="button" class="btn" id="mp-limp">Limpar</button>
+    <button type="button" class="btn" id="mp-aqui">📍 Onde estou</button>
   </div>
 </div>
 
@@ -282,7 +313,7 @@ const LISTAS = {
   em: ["Local do quadro","Dentro do quadro","Indicação REDE e CARGA no quadro","Tensão entre fases","Tensão fase-neutro","Corrente fase R","Corrente fase S","Corrente fase T","Medição em cima da NH","Medição embaixo da NH","Identificação das fases R, S, T e neutro (se possível)","Local de instalação do gerador","Número do local","Carro em frente ao local"]
 };
 const NOMES = {bt:"B.T", mt:"M.T", em:"B.T EMERGENCIAL"};
-const CAMPOS = ["f-kva","f-end","f-princ","f-resp","f-resp-tel","f-viab","f-viab-tel","f-obs","f-metr","f-paraf","f-cabos","f-passa","f-motivo"];
+const CAMPOS = ["f-kva","f-end","f-princ","f-resp","f-resp-tel","f-viab","f-viab-tel","f-obs","f-metr","f-metr-det","f-paraf","f-cabos","f-passa","f-motivo"];
 let tipo = "bt";
 let fotos = {};        // chave "bt-0" -> endereço da imagem para mostrar
 let blobs = {};        // chave "bt-0" -> arquivo da foto (original, sem perder qualidade)
@@ -496,7 +527,8 @@ function resumo(){
   if(tipo==="bt"||tipo==="em"){
     const pa=$("f-paraf").value.trim(), ca=$("f-cabos").value.trim(), ps=$("f-passa").value.trim();
     const me=$("f-metr").value.trim().replace(/\s*m$/i,"");
-    if(me) t+="📏 Metragem de cabos até o quadro: "+me+" m\n";
+    const det=$("f-metr-det").value.trim();
+    if(me) t+="📏 Metragem de cabos até o quadro: "+me+" m"+(det?" ("+det+")":"")+"\n";
     if(pa) t+="🔩 Parafusos p/ emenda: "+pa+"\n";
     if(ca) t+="🔌 Cabos adicionais: "+ca+"\n";
     if(ps) t+="🧱 Passa-cabos: "+ps+"\n";
@@ -800,95 +832,115 @@ function porMetros(v){ v=Math.max(0,Math.round(v*10)/10); $("f-metr").value=Stri
 $("metr-menos").onclick=()=>porMetros(lerMetros()-1);
 $("metr-mais").onclick=()=>porMetros(lerMetros()+1);
 
-/* ---------- trena virtual (realidade aumentada) ---------- */
-let trena=null, threeP=null;
-function carregarThree(){
-  if(window.THREE) return Promise.resolve();
-  if(threeP) return threeP;
-  threeP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-    s.onload=()=>res(); s.onerror=()=>{ threeP=null; rej(); }; document.head.appendChild(s); });
-  return threeP;
-}
-function trenaMsg(t){ $("trena-msg").textContent=t||""; }
+/* ---------- detalhe da metragem (aparece no relatório) ---------- */
 function fmt(m){ return m.toFixed(1).replace(".",",")+" m"; }
-function trenaAtualizar(){
-  const T=trena; if(!T) return;
-  let tot=0; for(let i=1;i<T.pts.length;i++) tot+=T.pts[i].distanceTo(T.pts[i-1]);
-  const viva=(T.pts.length && T.mira.visible)? T.pts[T.pts.length-1].distanceTo(T.miraPos):0;
-  T.total=tot;
-  $("trena-total").textContent=fmt(tot+viva);
-  const espera=(performance.now()-(T.inicio||0))/1000;
-  $("trena-info").textContent = !T.mira.visible ? (espera<8 ? "Aponte para o chão a uns 1 a 2 metros e movimente o celular devagar, de um lado para o outro…" : "Ainda procurando o chão. Precisa de chão aberto, com textura e luz. Dentro do carro ou muito perto não funciona.") :
-    T.pts.length===0 ? "Aponte para o chão no gerador e toque em Marcar ponto" :
-    "Trecho atual: "+fmt(viva)+" · "+T.pts.length+(T.pts.length===1?" ponto":" pontos")+" · marque cada curva do cabo";
-  // linhas
-  const arr=[]; T.pts.forEach(p=>arr.push(p.x,p.y,p.z)); if(T.pts.length && T.mira.visible) arr.push(T.miraPos.x,T.miraPos.y,T.miraPos.z);
-  T.linha.geometry.setAttribute("position",new THREE.Float32BufferAttribute(arr,3)); T.linha.geometry.setDrawRange(0,arr.length/3);
-}
-async function abrirTrena(){
-  trenaMsg("");
-  if(!navigator.xr){ trenaMsg("Este celular ou navegador não tem a trena. Digite a metragem."); return; }
-  let ok=false; try{ ok=await navigator.xr.isSessionSupported("immersive-ar"); }catch(e){}
-  if(!ok){ trenaMsg("Seu celular não tem realidade aumentada (ARCore). Digite a metragem."); return; }
-  try{ await carregarThree(); }catch(e){ trenaMsg("Precisa de internet na primeira vez que usar a trena."); return; }
-  const ov=$("trena"); ov.hidden=false;
-  let session;
-  try{ session=await navigator.xr.requestSession("immersive-ar",{requiredFeatures:["hit-test"],optionalFeatures:["dom-overlay"],domOverlay:{root:ov}}); }
-  catch(e){ ov.hidden=true; trenaMsg("Não consegui abrir a câmera da trena. Confira a permissão da câmera."); return; }
-  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true}); renderer.setPixelRatio(window.devicePixelRatio); renderer.setSize(innerWidth,innerHeight);
-  renderer.xr.enabled=true; renderer.xr.setReferenceSpaceType("local"); document.body.appendChild(renderer.domElement);
-  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.01,200);
-  scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1));
-  const mira=new THREE.Mesh(new THREE.RingGeometry(0.05,0.07,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xf2b628}));
-  mira.matrixAutoUpdate=false; mira.visible=false; scene.add(mira);
-  const linha=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff2d2d})); linha.frustumCulled=false; scene.add(linha);
-  trena={session,renderer,scene,camera,mira,linha,pts:[],bolas:[],miraPos:new THREE.Vector3(),total:0};
-  await renderer.xr.setSession(session);
-  const viewer=await session.requestReferenceSpace("viewer");
-  let fonte; try{ fonte=await session.requestHitTestSource({space:viewer,entityTypes:["plane","point"]}); }catch(e){ fonte=await session.requestHitTestSource({space:viewer}); }
-  trena.inicio=performance.now();
-  ov.addEventListener("beforexrselect",e=>e.preventDefault());
-  session.addEventListener("end",()=>{ fecharTrena(); });
-  renderer.setAnimationLoop((t,frame)=>{
-    if(!frame||!trena) return;
-    const ref=renderer.xr.getReferenceSpace(); const hits=frame.getHitTestResults(fonte);
-    if(hits.length){ const pose=hits[0].getPose(ref); mira.visible=true; mira.matrix.fromArray(pose.transform.matrix); trena.miraPos.setFromMatrixPosition(mira.matrix); }
-    else mira.visible=false;
-    trenaAtualizar(); renderer.render(scene,camera);
-  });
-}
-function fecharTrena(){
-  const T=trena; if(!T) return; trena=null;
-  try{ T.renderer.setAnimationLoop(null); }catch(e){}
-  try{ T.renderer.domElement.remove(); T.renderer.dispose(); }catch(e){}
-  try{ T.session.end(); }catch(e){}
-  $("trena").hidden=true;
-}
-$("trena-btn").onclick=abrirTrena;
-$("trena-pt").onclick=()=>{ const T=trena; if(!T) return;
-  if(!T.mira.visible){ $("trena-info").textContent="Ainda não achei o chão. Movimente o celular devagar."; return; }
-  const p=T.miraPos.clone(); T.pts.push(p);
-  const b=new THREE.Mesh(new THREE.SphereGeometry(0.03,16,12),new THREE.MeshBasicMaterial({color:0xff2d2d})); b.position.copy(p); T.scene.add(b); T.bolas.push(b);
-  if(navigator.vibrate) try{ navigator.vibrate(30); }catch(e){}
-  trenaAtualizar(); };
-$("trena-desf").onclick=()=>{ const T=trena; if(!T||!T.pts.length) return; T.pts.pop(); const b=T.bolas.pop(); T.scene.remove(b); trenaAtualizar(); };
-$("trena-limp").onclick=()=>{ const T=trena; if(!T) return; T.pts=[]; T.bolas.forEach(b=>T.scene.remove(b)); T.bolas=[]; trenaAtualizar(); };
-$("trena-sair").onclick=()=>fecharTrena();
-$("trena-fim").onclick=()=>{ const T=trena; if(!T) return;
-  if(T.pts.length<2){ $("trena-info").textContent="Marque pelo menos 2 pontos: no gerador e no quadro."; return; }
-  const m=T.total; fecharTrena(); porMetros(m); toast("Medida: "+fmt(m)+". Ajuste com −1 / +1 se precisar."); };
+function trenaMsg(t){ $("trena-msg").textContent=t||""; }
+function setDet(t){ $("f-metr-det").value=t||""; salvar("campo:f-metr-det",t||null); $("metr-det").textContent=t?("ℹ️ "+t):""; atualizarPreview(); }
+$("f-metr").addEventListener("input",()=>setDet(""));
+$("metr-menos").addEventListener("click",()=>setDet(""));
+$("metr-mais").addEventListener("click",()=>setDet(""));
+function abrirFolha(id){ $(id).hidden=false; document.body.style.overflow="hidden"; }
+function fecharFolha(id){ $(id).hidden=true; document.body.style.overflow=""; }
 
+/* ---------- medir por trechos ---------- */
+let trechos=[], folga=0;
+function lerNum(v){ const n=parseFloat(String(v||"").replace(",",".").replace(/[^\d.]/g,"")); return isNaN(n)?0:n; }
+function contaTrechos(){
+  const soma=trechos.reduce((a,b)=>a+lerNum(b),0), tot=soma*(1+folga/100);
+  $("tr-total").textContent=fmt(tot);
+  const n=trechos.filter(t=>lerNum(t)>0).length;
+  $("tr-conta").textContent=fmt(soma)+" em "+n+(n===1?" trecho":" trechos")+(folga?" + "+folga+"% de folga":" (sem folga)");
+  return {soma,tot,n};
+}
+function montarTrechos(){
+  const box=$("tr-lista"); box.innerHTML="";
+  trechos.forEach((v,i)=>{
+    const d=document.createElement("div"); d.className="tr-linha";
+    const nome=i===0?"Gerador →":(i===trechos.length-1&&trechos.length>1?"→ Quadro":"Trecho "+(i+1));
+    d.innerHTML='<span></span><input type="text" inputmode="decimal" placeholder="0,0"><em>m</em><button type="button" aria-label="Apagar trecho">✕</button>';
+    d.querySelector("span").textContent=nome;
+    const inp=d.querySelector("input"); inp.value=v; inp.id="tr-"+i;
+    inp.addEventListener("input",()=>{ trechos[i]=inp.value; contaTrechos(); });
+    d.querySelector("button").onclick=()=>{ trechos.splice(i,1); if(!trechos.length) trechos.push(""); montarTrechos(); };
+    box.appendChild(d);
+  });
+  const f=$("tr-folgas"); f.innerHTML="";
+  [0,5,10,15].forEach(p=>{ const b=document.createElement("button"); b.type="button"; b.textContent=p?("+"+p+"%"):"Sem folga";
+    b.setAttribute("aria-pressed",p===folga); b.onclick=()=>{ folga=p; montarTrechos(); }; f.appendChild(b); });
+  contaTrechos();
+}
+$("trechos-btn").onclick=()=>{ trenaMsg(""); if(!trechos.length) trechos=["",""]; abrirFolha("tr-folha"); montarTrechos(); setTimeout(()=>{ const e=$("tr-0"); if(e&&!e.value) e.focus(); },50); };
+$("tr-add").onclick=()=>{ trechos.push(""); montarTrechos(); const e=$("tr-"+(trechos.length-1)); if(e) e.focus(); };
+$("tr-sair").onclick=()=>fecharFolha("tr-folha");
+$("tr-usar").onclick=()=>{ const r=contaTrechos(); if(r.soma<=0){ $("tr-conta").textContent="Digite pelo menos um trecho."; return; }
+  fecharFolha("tr-folha"); porMetros(r.tot);
+  setDet(fmt(r.soma)+" em "+r.n+(r.n===1?" trecho":" trechos")+(folga?" + "+folga+"% de folga":""));
+  toast("Metragem: "+fmt(r.tot)+". Ajuste com −1 / +1 se precisar."); };
+
+/* ---------- medir no mapa de satélite ---------- */
+let leafP=null, mapa=null, mpPts=[], mpMarcas=[], mpLinha=null, mpEu=null;
+function carregarLeaflet(){
+  if(window.L) return Promise.resolve();
+  if(leafP) return leafP;
+  leafP=new Promise((res,rej)=>{
+    const css=document.createElement("link"); css.rel="stylesheet"; css.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
+    const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    s.onload=()=>res(); s.onerror=()=>{ leafP=null; rej(); }; document.head.appendChild(s); });
+  return leafP;
+}
+function mpConta(){ let d=0; for(let i=1;i<mpPts.length;i++) d+=mapa.distance(mpPts[i-1],mpPts[i]); return d; }
+function mpDesenhar(){
+  mpMarcas.forEach(m=>mapa.removeLayer(m)); mpMarcas=[];
+  mpPts.forEach((p,i)=>{ const m=L.marker(p,{draggable:true,icon:L.divIcon({className:"",html:'<div class="pt-mapa'+(i===0?' ini':'')+'"></div>',iconSize:[0,0]})}).addTo(mapa);
+    m.on("drag",e=>{ mpPts[i]=e.target.getLatLng(); mpLinha.setLatLngs(mpPts); mpTexto(); }); mpMarcas.push(m); });
+  mpLinha.setLatLngs(mpPts); mpTexto();
+}
+function mpTexto(){ const d=mpConta(); $("mp-total").textContent=fmt(d);
+  $("mp-txt").textContent= mpPts.length===0?"Toque no gerador, nas curvas e no quadro": mpPts.length===1?"Agora toque nas curvas e no quadro":(mpPts.length-1)+(mpPts.length===2?" trecho":" trechos")+" · arraste um ponto para ajustar"; }
+function irParaMim(){
+  if(!navigator.geolocation){ return; }
+  $("mp-txt").textContent="Procurando sua localização…";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const ll=[pos.coords.latitude,pos.coords.longitude];
+    mapa.setView(ll,20);
+    if(mpEu) mapa.removeLayer(mpEu);
+    mpEu=L.circleMarker(ll,{radius:8,color:"#fff",weight:3,fillColor:"#2f7bff",fillOpacity:1}).addTo(mapa);
+    mpTexto();
+  },()=>{ $("mp-txt").textContent="Não consegui sua localização. Arraste o mapa até o local."; },{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+}
+$("mapa-btn").onclick=async ()=>{
+  trenaMsg("");
+  if(!navigator.onLine){ trenaMsg("O mapa precisa de internet. Sem sinal, use Medir por trechos."); return; }
+  try{ await carregarLeaflet(); }catch(e){ trenaMsg("Não consegui carregar o mapa. Confira a internet."); return; }
+  abrirFolha("mp-folha");
+  if(!mapa){
+    mapa=L.map("mapa",{zoomControl:true,attributionControl:true,maxZoom:21}).setView([-23.55,-46.63],12);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:19,maxZoom:21,attribution:"Imagens © Esri"}).addTo(mapa);
+    mpLinha=L.polyline([],{color:"#ff2d2d",weight:5}).addTo(mapa);
+    mapa.on("click",e=>{ mpPts.push(e.latlng); mpDesenhar(); });
+    setTimeout(()=>{ mapa.invalidateSize(); irParaMim(); },80);
+  } else { setTimeout(()=>mapa.invalidateSize(),80); }
+  mpTexto();
+};
+$("mp-aqui").onclick=()=>irParaMim();
+$("mp-desf").onclick=()=>{ if(!mpPts.length) return; mpPts.pop(); mpDesenhar(); };
+$("mp-limp").onclick=()=>{ mpPts=[]; mpDesenhar(); };
+$("mp-sair").onclick=()=>fecharFolha("mp-folha");
+$("mp-usar").onclick=()=>{ if(mpPts.length<2){ $("mp-txt").textContent="Marque pelo menos 2 pontos: gerador e quadro."; return; }
+  const d=mpConta(); fecharFolha("mp-folha"); porMetros(d); setDet("medido no mapa, "+(mpPts.length-1)+((mpPts.length-1)===1?" trecho":" trechos"));
+  toast("Metragem: "+fmt(d)+". Some subidas e descidas com +1."); };
 $("reset").onclick=()=>{ $("confirm").hidden=false; $("reset").hidden=true; };
 $("no").onclick=()=>{ $("confirm").hidden=true; $("reset").hidden=false; };
 $("yes").onclick=()=>{
   Object.keys(fotos).forEach(k=>{ salvar("foto:"+k,null); tirarFoto(k); }); inicio=0; salvar("inicio",null); $("recup").hidden=true;
-  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); setViab(""); setDesm("");
+  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); setViab(""); setDesm(""); $("metr-det").textContent=""; trechos=[]; folga=0; mpPts=[]; if(mapa) mpDesenhar();
   $("confirm").hidden=true; $("reset").hidden=false; $("fallback").hidden=true; render(); toast("Pronto para nova visita.");
 };
 
 render();
 $("recup-x").onclick=()=>{ $("recup").hidden=true; };
 abrirDB().then(carregarTudo).then(()=>{ render();
+  $("metr-det").textContent=$("f-metr-det").value?("ℹ️ "+$("f-metr-det").value):"";
   if(recuperadas || camposRecuperados){ $("recup-txt").textContent="✅ Visita recuperada"+(recuperadas?" ("+recuperadas+(recuperadas===1?" foto)":" fotos)"):"")+". Continue de onde parou."; $("recup").hidden=false; }
 });
 try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
