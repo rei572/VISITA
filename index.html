@@ -382,6 +382,7 @@ function render(){
   const falta=total-feitas;
   st.className="status "+(falta?"pending":"done");
   $("v-sim").setAttribute("aria-pressed",viab==="sim"); $("v-nao").setAttribute("aria-pressed",viab==="nao"); atualizarPreview();
+  if(typeof prepararEnvio==="function") setTimeout(prepararEnvio,300);
   $("statusText").textContent = falta ? (falta===1?"Falta 1 foto":"Faltam "+falta+" fotos") : "Todas as fotos OK";
 }
 
@@ -552,32 +553,57 @@ function faixa(x,texto,y,w,h){
   x.fillText(texto,20,y+h/2+fs*0.35);
 }
 
-/* Enviar: só as fotos, inteiras e em HD, sem nome/legenda. Nunca baixa. */
-let partes=[];
-async function compartilhar(arquivos){
-  if(!navigator.share){ toast("Este navegador não compartilha fotos. Abra pelo Chrome.", true); return false; }
-  try{ await navigator.share({files:arquivos}); }
-  catch(e){ if(e && e.name==="AbortError") return true; return false; }
-  try{ await navigator.clipboard.writeText(resumo()); }catch(e){}
-  toast("Escolha o WhatsApp e toque em HD antes de enviar. Resumo copiado.");
-  return true;
+/* Enviar: cópias otimizadas (3072 px, JPEG 88%), no máximo 10 por vez (limite do Chrome). Original fica guardado. */
+const envio=new Map(); // chave -> {b: blob original, f: File otimizado}
+let fila=Promise.resolve();
+function otimizar(b){
+  return new Promise(res=>{
+    const url=URL.createObjectURL(b), im=new Image();
+    im.onload=()=>{ const max=3072, s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+      const c=document.createElement("canvas"); c.width=Math.round(im.naturalWidth*s); c.height=Math.round(im.naturalHeight*s);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      c.toBlob(o=>{ c.width=c.height=0; res(o||b); },"image/jpeg",.88); };
+    im.onerror=()=>{ URL.revokeObjectURL(url); res(b); };
+    im.src=url;
+  });
 }
-function mostrarPartes(){
-  const box=$("partes"); box.innerHTML=""; box.hidden=false;
-  const p=document.createElement("p"); p.className="note"; p.textContent="Muitas fotos de uma vez. Envie em partes:"; box.appendChild(p);
-  partes.forEach((g,i)=>{ const b=document.createElement("button"); b.className="btn"; b.type="button";
-    b.textContent="📷 Enviar parte "+(i+1)+" de "+partes.length+" ("+g.length+" fotos)";
-    b.onclick=async ()=>{ if(await compartilhar(g)) b.textContent="✅ Parte "+(i+1)+" enviada"; else toast("Não deu para abrir o WhatsApp. Tente de novo.", true); };
-    box.appendChild(b); });
+function prepararEnvio(){
+  // prepara em segundo plano, uma foto por vez, para o botão já estar pronto na hora do toque
+  for(const [k,v] of envio){ if(blobs[k]!==v.b) envio.delete(k); }
+  Object.keys(blobs).forEach(k=>{
+    if(envio.has(k)) return; const b=blobs[k]; const reg={b,f:null}; envio.set(k,reg);
+    fila=fila.then(async ()=>{ if(envio.get(k)!==reg) return; const o=await otimizar(b); reg.f=new File([o],"IMG_"+k+".jpg",{type:"image/jpeg"}); });
+  });
+}
+let restantes=[];
+async function compartilhar(arquivos){
+  if(!navigator.share){ toast("Este navegador não compartilha fotos. Abra pelo Chrome.", true); return "erro"; }
+  try{ await navigator.share({files:arquivos}); }
+  catch(e){ if(e && e.name==="AbortError") return "cancelou"; return "erro"; }
+  return "ok";
+}
+function botaoResto(){
+  const box=$("partes"); box.innerHTML="";
+  if(!restantes.length){ box.hidden=true; return; }
+  box.hidden=false;
+  const b=document.createElement("button"); b.className="btn primary"; b.type="button";
+  b.textContent="📷 Enviar as outras "+restantes.length+(restantes.length===1?" foto":" fotos");
+  b.onclick=async ()=>{ const lote=restantes.slice(0,10); const r=await compartilhar(lote);
+    if(r==="ok"){ restantes=restantes.slice(lote.length); botaoResto(); if(!restantes.length) toast("Todas as fotos enviadas."); }
+    else if(r==="erro") toast("Não deu para abrir o WhatsApp. Tente de novo.", true); };
+  box.appendChild(b);
 }
 async function enviarSoltas(){
-  $("partes").hidden=true;
   const itens=itensComFoto(); if(!itens.length){ toast("Nenhuma foto ainda. Toque nos quadros para adicionar.", true); return; }
-  const arquivos=itens.map((it,j)=>new File([it.b],"IMG_"+Date.now()+"_"+j+".jpg",{type:it.b.type||"image/jpeg"}));
-  const cabe = !navigator.canShare || navigator.canShare({files:arquivos});
-  if(cabe && await compartilhar(arquivos)) return;
-  partes=[]; for(let i=0;i<arquivos.length;i+=5) partes.push(arquivos.slice(i,i+5));
-  mostrarPartes();
+  prepararEnvio();
+  const pend=itens.filter(it=>{ const k=tipo+"-"+it.i; const r=envio.get(k); return !(r&&r.f); });
+  if(pend.length){ toast("Preparando as fotos… toque de novo em 1 segundo."); await fila; toast("Fotos prontas. Toque em Enviar fotos."); return; }
+  const arquivos=itens.map(it=>envio.get(tipo+"-"+it.i).f);
+  try{ await navigator.clipboard.writeText(resumo()); }catch(e){}
+  const lote=arquivos.slice(0,10); const r=await compartilhar(lote);
+  if(r==="ok"){ restantes=arquivos.slice(lote.length); botaoResto();
+    toast(restantes.length?"Agora toque em Enviar as outras "+restantes.length+" fotos.":"Fotos enviadas. Toque em HD no WhatsApp."); }
+  else if(r==="erro") toast("Não deu para abrir o WhatsApp. Tente de novo.", true);
 };
 $("fotos").onclick=enviarSoltas;
 
