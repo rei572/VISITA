@@ -114,7 +114,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .chip[aria-pressed="true"]{background:#ff2d2d;border-color:#ff2d2d}
 .ed-out{display:flex;gap:8px;padding:6px 12px}
 .ed-out input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px;border-radius:10px;border:1px solid #3a4552;background:#0d1116;color:#fff;text-transform:uppercase}
-.ed-bot{display:flex;gap:8px;justify-content:center;padding:0 12px 12px}
+.ed-bot{display:flex;gap:8px;justify-content:center;padding:4px 12px 12px}
+.ed-lbl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#93a0ad;padding:2px 14px 0}
+.ed-chips{padding-top:6px;padding-bottom:6px}
+.chip-seta{display:flex;align-items:center;justify-content:center;width:58px;height:44px;padding:0}
+.chip-seta canvas{width:42px;height:28px}
+.ed-sel{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:nowrap;padding:6px 8px}
+.ed-sel .eb{min-width:40px;padding:7px 8px;font-size:1.05rem}
+.cores{display:flex;gap:4px}
+.cor{width:28px;height:28px;flex:none;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.cor[aria-pressed="true"]{border-color:#fff}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -201,13 +210,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <b id="ed-tit"></b>
     <button type="button" class="eb save" id="ed-save">Salvar</button>
   </div>
-  <div class="ed-hint" id="ed-hint">Toque na foto para marcar. Para ajustar, arraste a ponta da seta ou a etiqueta.</div>
+  <div class="ed-hint" id="ed-hint">Escolha uma seta ou etiqueta. Arraste com um dedo, gire e aumente com dois.</div>
   <div class="ed-stage"><canvas id="ed-cv" aria-label="Foto para marcar"></canvas></div>
+  <div class="ed-sel" id="ed-sel" hidden>
+    <button type="button" class="eb" id="s-girae" aria-label="Girar para a esquerda">⟲</button>
+    <button type="button" class="eb" id="s-girad" aria-label="Girar para a direita">⟳</button>
+    <button type="button" class="eb" id="s-menos" aria-label="Diminuir">−</button>
+    <button type="button" class="eb" id="s-mais" aria-label="Aumentar">+</button>
+    <span class="cores" id="s-cores"></span>
+    <button type="button" class="eb del2" id="s-del" aria-label="Apagar">🗑</button>
+  </div>
   <div class="ed-out" id="ed-outra" hidden><input id="ed-txt" type="text" maxlength="30" placeholder="Digite a etiqueta" enterkeyhint="done"><button type="button" class="eb save" id="ed-ok">OK</button></div>
+  <div class="ed-lbl">Setas</div>
+  <div class="ed-chips" id="ed-setas" role="group" aria-label="Setas"></div>
+  <div class="ed-lbl">Etiquetas</div>
   <div class="ed-chips" id="ed-chips" role="group" aria-label="Etiquetas"></div>
   <div class="ed-bot">
     <button type="button" class="eb" id="ed-undo">↶ Desfazer</button>
-    <button type="button" class="eb" id="ed-limpar">Limpar marcações</button>
+    <button type="button" class="eb" id="ed-limpar">Limpar tudo</button>
   </div>
 </div>
 
@@ -543,9 +563,10 @@ const painelAntigo=async ()=>{
   }
   enviarOuBaixar(arquivos,"Painel salvo em Downloads ("+paginas+" imagens). Resumo copiado.");
 };
-/* ---------- editor de marcação: escolhe a etiqueta e toca na foto ---------- */
+/* ---------- editor de marcação: setas e etiquetas soltas, como no WhatsApp ---------- */
 const ETIQUETAS=["PONTO DE CONEXÃO","ATERRAMENTO","NEUTRO","FASE R","FASE S","FASE T","DISJUNTOR","QUADRO","LOCAL DO GERADOR","NH","ELETROCENTRO"];
-const SEQUENCIA=["FASE R","FASE S","FASE T","NEUTRO"];
+const SETAS=[{id:"reta",nome:"Seta fina"},{id:"grossa",nome:"Seta grossa"},{id:"curva",nome:"Seta curva"},{id:"circulo",nome:"Círculo"}];
+const CORES=["#ff2d2d","#ffd60a","#2ee59d","#ffffff"];
 function etiquetaPadrao(nome){
   const n=(nome||"").toLowerCase();
   if(n.includes("conexão")) return "PONTO DE CONEXÃO";
@@ -557,117 +578,162 @@ function etiquetaPadrao(nome){
   if(n.includes("eletrocentro")) return "ELETROCENTRO";
   return "";
 }
-const ED={k:null,img:null,lista:[],sel:"",extras:[]};
+const ED={k:null,img:null,lista:[],sel:null,extras:[],padrao:""};
 const cv=$("ed-cv");
 function corpoTravado(on){ document.body.style.overflow=on?"hidden":""; }
+/* desenho de cada item no próprio "papel" dele: centro (0,0), apontando para a direita */
+function tracarSeta(x,estilo,L,cor,borda){
+  const lw=L*0.045, cab=L*0.22;
+  x.lineCap="round"; x.lineJoin="round";
+  const pintar=(lwid,col)=>{
+    x.strokeStyle=col; x.fillStyle=col; x.lineWidth=lwid;
+    if(estilo==="circulo"){ x.beginPath(); x.ellipse(0,0,L*0.5,L*0.36,0,0,Math.PI*2); x.stroke(); return; }
+    if(estilo==="grossa"){
+      const t=L*0.09, h=L*0.2, xb=L/2-L*0.28;
+      x.beginPath(); x.moveTo(-L/2,-t); x.lineTo(xb,-t); x.lineTo(xb,-h); x.lineTo(L/2,0); x.lineTo(xb,h); x.lineTo(xb,t); x.lineTo(-L/2,t); x.closePath();
+      if(lwid>lw*1.5){ x.lineWidth=lwid-lw; x.stroke(); } else x.fill(); return;
+    }
+    let ang=0;
+    x.beginPath();
+    if(estilo==="curva"){ x.moveTo(-L/2,L*0.12); x.quadraticCurveTo(0,-L*0.32,L/2-cab*0.5,0); ang=Math.atan2(L*0.32,L/2-cab*0.5); }
+    else { x.moveTo(-L/2,0); x.lineTo(L/2-cab*0.6,0); }
+    x.stroke();
+    x.save(); x.translate(L/2,0); x.rotate(estilo==="curva"?ang:0);
+    x.beginPath(); x.moveTo(0,0); x.lineTo(-cab,-cab*0.55); x.lineTo(-cab,cab*0.55); x.closePath();
+    if(lwid>lw*1.5){ x.lineWidth=lwid-lw; x.stroke(); } x.fill(); x.restore();
+  };
+  pintar(lw*2.2,borda); pintar(lw,cor);
+}
+function medidas(x,o,W){
+  if(o.tipo==="seta"){ const L=W*0.28*o.s; return {L,w:L,h:o.estilo==="circulo"?L*0.72:L*0.5}; }
+  const fs=Math.max(18,W*0.045*o.s), pad=fs*0.45; x.font="bold "+fs+"px Arial";
+  const w=x.measureText(o.t).width+pad*2, h=fs+pad*1.5; return {fs,pad,w,h};
+}
+function desenharItem(x,o,W,selecionado){
+  const m=medidas(x,o,W);
+  x.save(); x.translate(o.x,o.y); x.rotate(o.r);
+  if(o.tipo==="seta") tracarSeta(x,o.estilo,m.L,o.cor,o.cor==="#ffffff"?"#111111":"#ffffff");
+  else {
+    const r=m.h*0.22, bx=-m.w/2, by=-m.h/2;
+    x.shadowColor="rgba(0,0,0,.35)"; x.shadowBlur=m.fs*0.3;
+    x.beginPath(); x.moveTo(bx+r,by); x.arcTo(bx+m.w,by,bx+m.w,by+m.h,r); x.arcTo(bx+m.w,by+m.h,bx,by+m.h,r); x.arcTo(bx,by+m.h,bx,by,r); x.arcTo(bx,by,bx+m.w,by,r); x.closePath();
+    x.fillStyle="#ffffff"; x.fill(); x.shadowBlur=0; x.lineWidth=Math.max(3,m.fs*0.12); x.strokeStyle=o.cor==="#ffffff"?"#111111":o.cor; x.stroke();
+    x.fillStyle="#111111"; x.textAlign="center"; x.textBaseline="middle"; x.fillText(o.t,0,m.fs*0.05); x.textAlign="left"; x.textBaseline="alphabetic";
+  }
+  if(selecionado){ const pd=W*0.015; x.setLineDash([W*0.012,W*0.008]); x.lineWidth=Math.max(2,W*0.003); x.strokeStyle="#ffffff"; x.strokeRect(-m.w/2-pd,-m.h/2-pd,m.w+pd*2,m.h+pd*2); x.setLineDash([]); }
+  x.restore();
+}
+function redesenhar(comSelecao=true){ const x=cv.getContext("2d"), W=cv.width; x.drawImage(ED.img,0,0,W,cv.height);
+  ED.lista.forEach(o=>desenharItem(x,o,W,comSelecao&&o===ED.sel)); }
+function acertou(o,p){ const x=cv.getContext("2d"); const m=medidas(x,o,cv.width);
+  const dx=p.x-o.x, dy=p.y-o.y, c=Math.cos(-o.r), sn=Math.sin(-o.r);
+  const lx=dx*c-dy*sn, ly=dx*sn+dy*c, folga=cv.width*0.03;
+  return Math.abs(lx)<=m.w/2+folga && Math.abs(ly)<=Math.max(m.h/2,cv.width*0.04)+folga; }
+function mostrarSel(){
+  $("ed-sel").hidden=!ED.sel;
+  const box=$("s-cores"); box.innerHTML="";
+  if(!ED.sel) return;
+  CORES.forEach(c=>{ const b=document.createElement("button"); b.type="button"; b.className="cor"; b.style.background=c;
+    b.setAttribute("aria-label","Cor"); b.setAttribute("aria-pressed",ED.sel.cor===c);
+    b.onclick=()=>{ ED.sel.cor=c; mostrarSel(); redesenhar(); }; box.appendChild(b); });
+}
+function selecionar(o){ ED.sel=o; mostrarSel(); redesenhar(); }
+function adicionar(o){
+  const W=cv.width,H=cv.height, n=ED.lista.length;
+  o.x=W/2+((n%3)-1)*W*0.08; o.y=H/2+((Math.floor(n/3)%3)-1)*H*0.08; o.s=o.s||1; o.r=o.r||0; o.cor=o.cor||"#ff2d2d";
+  ED.lista.push(o); selecionar(o);
+}
 function montarChips(){
+  const sb=$("ed-setas"); sb.innerHTML="";
+  SETAS.forEach(st=>{ const b=document.createElement("button"); b.type="button"; b.className="chip chip-seta"; b.setAttribute("aria-label",st.nome);
+    const c=document.createElement("canvas"); c.width=84; c.height=56; const x=c.getContext("2d"); x.translate(42,28); tracarSeta(x,st.id,64,"#ff2d2d","#ffffff");
+    b.appendChild(c); b.onclick=()=>adicionar({tipo:"seta",estilo:st.id,r:st.id==="circulo"?0:Math.PI/2}); sb.appendChild(b); });
   const box=$("ed-chips"); box.innerHTML="";
-  [...ETIQUETAS,...ED.extras.filter(e=>!ETIQUETAS.includes(e))].forEach(t=>{
-    const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=t;
-    b.setAttribute("aria-pressed",t===ED.sel); b.onclick=()=>{ ED.sel=t; $("ed-outra").hidden=true; montarChips(); };
-    box.appendChild(b);
-  });
+  const lista=[...ETIQUETAS,...ED.extras.filter(e=>!ETIQUETAS.includes(e))];
+  if(ED.padrao){ lista.splice(lista.indexOf(ED.padrao),1); lista.unshift(ED.padrao); }
+  lista.forEach(t=>{ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=t;
+    b.setAttribute("aria-pressed",t===ED.padrao); b.onclick=()=>adicionar({tipo:"texto",t}); box.appendChild(b); });
   const o=document.createElement("button"); o.type="button"; o.className="chip"; o.textContent="+ Outra";
-  o.onclick=()=>{ $("ed-outra").hidden=false; $("ed-txt").value=""; $("ed-txt").focus(); };
-  box.appendChild(o);
-  const atual=box.querySelector('[aria-pressed="true"]'); if(atual) atual.scrollIntoView({inline:"center",block:"nearest"});
+  o.onclick=()=>{ $("ed-outra").hidden=false; $("ed-txt").value=""; $("ed-txt").focus(); }; box.appendChild(o);
+  box.scrollLeft=0;
 }
 function confirmarOutra(){ const t=$("ed-txt").value.trim().toUpperCase(); $("ed-outra").hidden=true; $("ed-txt").blur();
-  if(!t) return; if(!ED.extras.includes(t)) ED.extras.push(t); try{ localStorage.setItem("etiquetas-extras",JSON.stringify(ED.extras)); }catch(e){} ED.sel=t; montarChips(); }
+  if(!t) return; if(!ED.extras.includes(t)) ED.extras.push(t); try{ localStorage.setItem("etiquetas-extras",JSON.stringify(ED.extras)); }catch(e){}
+  montarChips(); adicionar({tipo:"texto",t}); }
 $("ed-ok").onclick=confirmarOutra;
 $("ed-txt").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); confirmarOutra(); } });
-function caixa(x,W,H,m,ocupadas,pontos){
-  const fs=Math.max(22,Math.round(W*0.045)), pad=fs*0.45;
-  x.font="bold "+fs+"px Arial"; const tw=x.measureText(m.t).width;
-  const w=tw+pad*2, h=fs+pad*1.5, D=Math.max(W,H);
-  // etiqueta arrastada pelo técnico: fica onde ele soltou
-  if(m.lx!=null){ const bx=Math.min(Math.max(4,m.lx-w/2),W-w-4), by=Math.min(Math.max(4,m.ly-h/2),H-h-4); return {bx,by,w,h,fs,pad}; }
-  // procura um lugar para a etiqueta que não fique em cima de outra etiqueta nem de outro ponto
-  let melhor=null;
-  for(const dist of [0.16,0.24,0.32]) for(const g of [-90,-60,-120,90,60,120,0,180,-30,-150,30,150]){
-    const r=g*Math.PI/180, cx=m.x+Math.cos(r)*D*dist, cy=m.y+Math.sin(r)*D*dist;
-    const bx=Math.min(Math.max(8,cx-w/2),W-w-8), by=Math.min(Math.max(8,cy-h/2),H-h-8);
-    let pena=Math.hypot(bx-(cx-w/2),by-(cy-h/2))*0.5+dist*D*0.05;
-    for(const o of ocupadas){ const ox=Math.max(0,Math.min(bx+w,o.bx+o.w+12)-Math.max(bx,o.bx-12)), oy=Math.max(0,Math.min(by+h,o.by+o.h+12)-Math.max(by,o.by-12)); pena+=ox*oy; }
-    for(const q of pontos){ if(q.x>bx-20&&q.x<bx+w+20&&q.y>by-20&&q.y<by+h+20) pena+=w*h; }
-    if(m.x>bx-10&&m.x<bx+w+10&&m.y>by-10&&m.y<by+h+10) pena+=w*h*2;
-    if(!melhor||pena<melhor.pena) melhor={bx,by,w,h,fs,pad,pena};
-  }
-  return melhor;
+/* marcações salvas no formato antigo (etiqueta presa na seta) viram etiqueta + seta soltas */
+function converterAntigas(lista,W,H){
+  const novas=[];
+  (lista||[]).forEach(m=>{
+    if(m.tipo){ novas.push(m); return; }
+    const lx=m.lx!=null?m.lx:m.x, ly=m.ly!=null?m.ly:Math.max(H*0.08,m.y-H*0.18);
+    novas.push({tipo:"texto",t:m.t,x:lx,y:ly,s:1,r:0,cor:"#ff2d2d"});
+    const dx=m.x-lx, dy=m.y-ly, d=Math.hypot(dx,dy);
+    if(d>W*0.05) novas.push({tipo:"seta",estilo:"reta",x:(lx+m.x)/2,y:(ly+m.y)/2,s:Math.max(0.3,d/(W*0.28)),r:Math.atan2(dy,dx),cor:"#ff2d2d"});
+  });
+  return novas;
 }
-function desenharMarca(x,W,H,m,c,parte){
-  const lw=Math.max(5,W*0.009), cab=lw*4.5;
-  // ponto de saída da seta: borda da etiqueta mais perto do ponto
-  const sx=Math.min(Math.max(m.x,c.bx),c.bx+c.w), sy=Math.min(Math.max(m.y,c.by),c.by+c.h);
-  const ang=Math.atan2(m.y-sy,m.x-sx);
-  const ex=m.x-Math.cos(ang)*cab*0.7, ey=m.y-Math.sin(ang)*cab*0.7;
-  if(parte==="seta"){
-  x.lineCap="round";
-  // contorno branco para aparecer em fundo escuro ou claro
-  x.strokeStyle="#ffffff"; x.lineWidth=lw*1.9; x.beginPath(); x.moveTo(sx,sy); x.lineTo(ex,ey); x.stroke();
-  x.strokeStyle="#ff2d2d"; x.lineWidth=lw; x.beginPath(); x.moveTo(sx,sy); x.lineTo(ex,ey); x.stroke();
-  x.beginPath(); x.moveTo(m.x,m.y);
-  x.lineTo(m.x-cab*Math.cos(ang-0.45),m.y-cab*Math.sin(ang-0.45));
-  x.lineTo(m.x-cab*Math.cos(ang+0.45),m.y-cab*Math.sin(ang+0.45)); x.closePath();
-  x.lineWidth=lw*0.9; x.strokeStyle="#ffffff"; x.stroke(); x.fillStyle="#ff2d2d"; x.fill();
-  return; }
-  x.font="bold "+c.fs+"px Arial";
-  // etiqueta
-  const r=c.h*0.22; x.beginPath();
-  x.moveTo(c.bx+r,c.by); x.arcTo(c.bx+c.w,c.by,c.bx+c.w,c.by+c.h,r); x.arcTo(c.bx+c.w,c.by+c.h,c.bx,c.by+c.h,r);
-  x.arcTo(c.bx,c.by+c.h,c.bx,c.by,r); x.arcTo(c.bx,c.by,c.bx+c.w,c.by,r); x.closePath();
-  x.fillStyle="#ffffff"; x.fill(); x.lineWidth=Math.max(3,lw*0.6); x.strokeStyle="#ff2d2d"; x.stroke();
-  x.fillStyle="#111111"; x.textBaseline="middle"; x.fillText(m.t,c.bx+c.pad,c.by+c.h/2+c.fs*0.05); x.textBaseline="alphabetic";
-}
-function redesenhar(){ const x=cv.getContext("2d"), W=cv.width, H=cv.height; x.drawImage(ED.img,0,0,W,H);
-  const ocupadas=[]; const cx=ED.lista.map(m=>{ const c=caixa(x,W,H,m,ocupadas,ED.lista.filter(o=>o!==m)); ocupadas.push(c); return c; });
-  ED.caixas=cx;
-  // primeiro todas as setas, depois as etiquetas por cima
-  ED.lista.forEach((m,i)=>desenharMarca(x,W,H,m,cx[i],"seta")); ED.lista.forEach((m,i)=>desenharMarca(x,W,H,m,cx[i],"etq")); }
 async function abrirEditor(k,nome){
   const base=origs[k]||blobs[k]; if(!base) return;
   const url=URL.createObjectURL(base); const im=await carregarImg(url); URL.revokeObjectURL(url);
   if(!im){ toast("Não consegui abrir a foto para marcar.",true); return; }
-  ED.k=k; ED.img=im; ED.lista=(marcas[k]||[]).map(m=>({...m}));
+  ED.k=k; ED.img=im; cv.width=im.naturalWidth; cv.height=im.naturalHeight;
+  ED.lista=converterAntigas(marcas[k],cv.width,cv.height).map(o=>({...o})); ED.sel=null;
   try{ ED.extras=JSON.parse(localStorage.getItem("etiquetas-extras")||"[]"); }catch(e){ ED.extras=[]; }
-  ED.sel=etiquetaPadrao(nome)||ED.sel||"PONTO DE CONEXÃO";
-  cv.width=im.naturalWidth; cv.height=im.naturalHeight;
+  ED.padrao=etiquetaPadrao(nome);
   $("ed-tit").textContent=nome; $("ed-outra").hidden=true; $("ed").hidden=false; corpoTravado(true);
-  montarChips(); redesenhar();
+  montarChips(); mostrarSel(); redesenhar();
 }
-function fecharEditor(){ $("ed").hidden=true; corpoTravado(false); ED.img=null; }
-function ptCv(ev){ const r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*cv.width/r.width, y:(ev.clientY-r.top)*cv.height/r.height, esc:cv.width/r.width}; }
-let arr=null;
+function fecharEditor(){ $("ed").hidden=true; corpoTravado(false); ED.img=null; ED.sel=null; }
+/* toques: 1 dedo arrasta, 2 dedos giram e mudam o tamanho */
+function ptCv(ev){ const r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*cv.width/r.width, y:(ev.clientY-r.top)*cv.height/r.height}; }
+const dedos=new Map(); let gesto=null;
+function iniciarGesto(){
+  const o=ED.sel; if(!o){ gesto=null; return; }
+  const ps=[...dedos.values()];
+  if(ps.length===1) gesto={tipo:"mover",o,p0:ps[0],x0:o.x,y0:o.y};
+  else if(ps.length>=2){ const [a,b]=ps; gesto={tipo:"pinca",o,d0:Math.hypot(b.x-a.x,b.y-a.y)||1,a0:Math.atan2(b.y-a.y,b.x-a.x),s0:o.s,r0:o.r,m0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},x0:o.x,y0:o.y}; }
+}
 cv.addEventListener("pointerdown",ev=>{
-  if(!ED.img) return; ev.preventDefault(); const p=ptCv(ev); const raio=28*p.esc;
-  arr={p0:p,mov:false,m:null,parte:null};
-  // de trás para frente: a marcação de cima tem preferência
-  for(let i=ED.lista.length-1;i>=0;i--){ const m=ED.lista[i];
-    if(Math.hypot(p.x-m.x,p.y-m.y)<raio){ arr.m=m; arr.parte="ponta"; break; }
-    const c=(ED.caixas||[])[i]; if(c && p.x>=c.bx-raio*0.3 && p.x<=c.bx+c.w+raio*0.3 && p.y>=c.by-raio*0.3 && p.y<=c.by+c.h+raio*0.3){ arr.m=m; arr.parte="etq"; arr.dx=p.x-(c.bx+c.w/2); arr.dy=p.y-(c.by+c.h/2); break; }
+  if(!ED.img) return; ev.preventDefault(); try{ cv.setPointerCapture(ev.pointerId); }catch(e){}
+  const p=ptCv(ev); dedos.set(ev.pointerId,p);
+  if(dedos.size===1){
+    let achado=null; for(let i=ED.lista.length-1;i>=0;i--){ if(acertou(ED.lista[i],p)){ achado=ED.lista[i]; break; } }
+    if(achado){ ED.lista.splice(ED.lista.indexOf(achado),1); ED.lista.push(achado); selecionar(achado); }
+    else if(ED.sel){ /* toque fora: mantém selecionado para poder usar dois dedos */ }
   }
-  try{ cv.setPointerCapture(ev.pointerId); }catch(e){}
+  iniciarGesto();
 });
 cv.addEventListener("pointermove",ev=>{
-  if(!arr) return; const p=ptCv(ev);
-  if(!arr.mov && Math.hypot(p.x-arr.p0.x,p.y-arr.p0.y)<8*p.esc) return;
-  arr.mov=true; if(!arr.m) return;
-  const X=Math.min(Math.max(0,p.x),cv.width), Y=Math.min(Math.max(0,p.y),cv.height);
-  if(arr.parte==="ponta"){ arr.m.x=X; arr.m.y=Y; if(arr.m.lx==null){ const c=ED.caixas[ED.lista.indexOf(arr.m)]; arr.m.lx=c.bx+c.w/2; arr.m.ly=c.by+c.h/2; } }
-  else { arr.m.lx=X-arr.dx; arr.m.ly=Y-arr.dy; }
+  if(!dedos.has(ev.pointerId)) return; dedos.set(ev.pointerId,ptCv(ev));
+  if(!gesto) return; const o=gesto.o, ps=[...dedos.values()];
+  if(gesto.tipo==="mover" && ps.length===1){ o.x=gesto.x0+ps[0].x-gesto.p0.x; o.y=gesto.y0+ps[0].y-gesto.p0.y; gesto.mexeu=true; }
+  else if(gesto.tipo==="pinca" && ps.length>=2){ const [a,b]=ps;
+    o.s=Math.min(6,Math.max(0.2,gesto.s0*Math.hypot(b.x-a.x,b.y-a.y)/gesto.d0));
+    o.r=gesto.r0+Math.atan2(b.y-a.y,b.x-a.x)-gesto.a0;
+    o.x=gesto.x0+(a.x+b.x)/2-gesto.m0.x; o.y=gesto.y0+(a.y+b.y)/2-gesto.m0.y; }
   redesenhar();
 });
-function soltar(ev){
-  if(!arr) return; const a=arr; arr=null;
-  if(a.mov || a.m) return;          // arrastou ou tocou numa marcação: não cria outra
-  if(!ED.sel) return;
-  ED.lista.push({x:a.p0.x,y:a.p0.y,t:ED.sel}); redesenhar();
-  const i=SEQUENCIA.indexOf(ED.sel); if(i>=0 && i<SEQUENCIA.length-1){ ED.sel=SEQUENCIA[i+1]; montarChips(); }
+function soltarDedo(ev){
+  const p=dedos.get(ev.pointerId); dedos.delete(ev.pointerId);
+  if(dedos.size===0 && gesto && gesto.tipo==="mover" && !gesto.mexeu && p){
+    // toque simples fora de qualquer item: tira a seleção
+    let algum=false; for(const o of ED.lista){ if(acertou(o,p)){ algum=true; break; } }
+    if(!algum){ ED.sel=null; mostrarSel(); redesenhar(); }
+  }
+  iniciarGesto();
 }
-cv.addEventListener("pointerup",soltar);
-cv.addEventListener("pointercancel",()=>{ arr=null; });
-$("ed-undo").onclick=()=>{ const m=ED.lista.pop(); if(m && SEQUENCIA.includes(m.t)){ ED.sel=m.t; montarChips(); } if(ED.img) redesenhar(); };
-$("ed-limpar").onclick=()=>{ ED.lista=[]; if(ED.img) redesenhar(); };
+cv.addEventListener("pointerup",soltarDedo); cv.addEventListener("pointercancel",soltarDedo);
+/* botões para quem prefere não usar dois dedos */
+const ajuste=(f)=>{ if(ED.sel){ f(ED.sel); redesenhar(); } };
+$("s-girae").onclick=()=>ajuste(o=>o.r-=Math.PI/12);
+$("s-girad").onclick=()=>ajuste(o=>o.r+=Math.PI/12);
+$("s-menos").onclick=()=>ajuste(o=>o.s=Math.max(0.2,o.s/1.15));
+$("s-mais").onclick=()=>ajuste(o=>o.s=Math.min(6,o.s*1.15));
+$("s-del").onclick=()=>{ if(!ED.sel) return; ED.lista.splice(ED.lista.indexOf(ED.sel),1); ED.sel=null; mostrarSel(); redesenhar(); };
+$("ed-undo").onclick=()=>{ const o=ED.lista.pop(); if(o===ED.sel){ ED.sel=null; mostrarSel(); } if(ED.img) redesenhar(); };
+$("ed-limpar").onclick=()=>{ ED.lista=[]; ED.sel=null; mostrarSel(); if(ED.img) redesenhar(); };
 $("ed-cancel").onclick=fecharEditor;
 $("ed-save").onclick=async ()=>{
   const k=ED.k; if(!k||!ED.img) return fecharEditor();
@@ -676,10 +742,11 @@ $("ed-save").onclick=async ()=>{
     if(origs[k]){ setFoto(k,orig); salvar("foto:"+k,orig); delete origs[k]; delete marcas[k]; salvar("orig:"+k,null); salvar("marcas:"+k,null); }
     fecharEditor(); render(); return;
   }
-  redesenhar();
+  redesenhar(false);
   const b=await new Promise(r=>cv.toBlob(r,"image/jpeg",.92));
   if(!b){ toast("Não consegui salvar a marcação.",true); return; }
-  origs[k]=orig; marcas[k]=ED.lista; salvar("orig:"+k,orig); salvar("marcas:"+k,ED.lista);
+  const lista=ED.lista.map(o=>({...o}));
+  origs[k]=orig; marcas[k]=lista; salvar("orig:"+k,orig); salvar("marcas:"+k,lista);
   setFoto(k,b); salvar("foto:"+k,b); fecharEditor(); render(); toast("Foto marcada e salva no quadro.");
 };
 
