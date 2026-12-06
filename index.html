@@ -94,6 +94,29 @@ header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
 .note{color:var(--muted);font-size:.85rem;margin:0}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (max-width:360px){.fields{grid-template-columns:1fr}}
+.recup{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok);border-radius:12px;padding:12px 14px;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.recup button{font:inherit;font-weight:700;border:0;background:transparent;color:inherit;cursor:pointer;padding:4px 8px}
+.marcar{position:absolute;right:6px;bottom:6px;border:0;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font:inherit;font-weight:700;font-size:.78rem;letter-spacing:.04em;padding:7px 10px;cursor:pointer}
+.pic{position:relative}
+/* editor de marcação: tela escura fixa, um tema só */
+.ed{position:fixed;inset:0;z-index:50;background:#0d1116;color:#fff;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ed-top{display:flex;align-items:center;gap:8px;padding:10px max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px))}
+.ed-top b{flex:1;min-width:0;text-align:center;font-family:var(--display);font-size:1.15rem;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eb{font:inherit;font-weight:700;font-size:.95rem;border:1px solid #3a4552;background:#1a2129;color:#fff;border-radius:10px;padding:10px 14px;cursor:pointer}
+.eb.save{background:#f2b628;border-color:#f2b628;color:#1a1400}
+.ed-hint{text-align:center;font-size:.88rem;color:#b7c2cd;padding:0 12px 6px}
+.ed-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 8px}
+.ed-stage canvas{max-width:100%;max-height:100%;touch-action:none;display:block}
+.ed-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+.ed-chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:inherit;font-weight:700;font-size:.85rem;letter-spacing:.03em;border:2px solid #3a4552;background:#1a2129;color:#fff;border-radius:999px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:#ff2d2d;border-color:#ff2d2d}
+.ed-out{display:flex;gap:8px;padding:6px 12px}
+.ed-out input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px;border-radius:10px;border:1px solid #3a4552;background:#0d1116;color:#fff;text-transform:uppercase}
+.ed-bot{display:flex;gap:8px;justify-content:center;padding:0 12px 12px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 
@@ -110,6 +133,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <button id="tab-mt" data-tipo="mt">M.T<small>Média tensão</small></button>
     <button id="tab-em" data-tipo="em">EMERG.<small>B.T emergencial</small></button>
   </div>
+
+  <div id="recup" class="recup" hidden><span id="recup-txt"></span><button type="button" id="recup-x" aria-label="Fechar aviso">✕</button></div>
 
   <div id="status" class="status pending">
     <span class="count" id="count">0/0</span>
@@ -149,6 +174,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
       <button type="button" class="vb sim" id="v-sim" aria-pressed="false">✅ SIM</button>
       <button type="button" class="vb nao" id="v-nao" aria-pressed="false">❌ NÃO</button>
     </div>
+    <label id="box-motivo" style="grid-column:1/-1" hidden>📝 Motivo da inviabilidade<textarea id="f-motivo" rows="2" placeholder="Ex.: Sem espaço para o gerador no local"></textarea></label>
   </div>
   <pre class="preview" id="preview"></pre>
 
@@ -164,9 +190,25 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
       <button class="btn danger" id="yes">Sim, limpar</button>
       <button class="btn" id="no">Cancelar</button>
     </div>
-    <p class="note">As fotos ficam salvas só neste celular, até você tocar em "Nova visita". Para mandar no WhatsApp, use as fotos da sua galeria.</p>
+    <p class="note">As fotos e o relatório ficam salvos neste celular enquanto você trabalha. Se o app fechar, é só abrir de novo que a visita continua de onde parou. Só apaga quando você tocar em "Nova visita".</p>
   </div>
 
+</div>
+
+<div class="ed" id="ed" hidden>
+  <div class="ed-top">
+    <button type="button" class="eb" id="ed-cancel">Cancelar</button>
+    <b id="ed-tit"></b>
+    <button type="button" class="eb save" id="ed-save">Salvar</button>
+  </div>
+  <div class="ed-hint" id="ed-hint">Escolha a etiqueta e toque na foto onde ela deve apontar.</div>
+  <div class="ed-stage"><canvas id="ed-cv" aria-label="Foto para marcar"></canvas></div>
+  <div class="ed-out" id="ed-outra" hidden><input id="ed-txt" type="text" maxlength="30" placeholder="Digite a etiqueta" enterkeyhint="done"><button type="button" class="eb save" id="ed-ok">OK</button></div>
+  <div class="ed-chips" id="ed-chips" role="group" aria-label="Etiquetas"></div>
+  <div class="ed-bot">
+    <button type="button" class="eb" id="ed-undo">↶ Desfazer</button>
+    <button type="button" class="eb" id="ed-limpar">Limpar marcações</button>
+  </div>
 </div>
 
 <script>
@@ -176,9 +218,19 @@ const LISTAS = {
   em: ["Local do quadro","Dentro do quadro","Indicação REDE e CARGA no quadro","Tensão entre fases","Tensão fase-neutro","Corrente fase R","Corrente fase S","Corrente fase T","Medição em cima da NH","Medição embaixo da NH","Identificação das fases R, S, T e neutro (se possível)","Local de instalação do gerador","Número do local","Carro em frente ao local"]
 };
 const NOMES = {bt:"B.T", mt:"M.T", em:"B.T EMERGENCIAL"};
-const CAMPOS = ["f-kva","f-end","f-princ","f-resp","f-resp-tel","f-viab","f-viab-tel","f-obs","f-metr","f-paraf","f-cabos","f-passa"];
+const CAMPOS = ["f-kva","f-end","f-princ","f-resp","f-resp-tel","f-viab","f-viab-tel","f-obs","f-metr","f-paraf","f-cabos","f-passa","f-motivo"];
 let tipo = "bt";
-let fotos = {};        // chave "bt-0" -> dataURL
+let fotos = {};        // chave "bt-0" -> endereço da imagem para mostrar
+let blobs = {};        // chave "bt-0" -> arquivo da foto (original, sem perder qualidade)
+let inicio = 0;        // hora em que a visita começou
+let origs = {};        // chave -> foto original sem marcação
+let marcas = {};       // chave -> lista de marcações [{x,y,t}]
+let recuperadas = 0, camposRecuperados = 0;
+function dataUrlBlob(d){ const [cab,b64]=d.split(","); const bin=atob(b64); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:(cab.match(/:(.*?);/)||[])[1]||"image/jpeg"}); }
+function setFoto(k,v){ const b=(typeof v==="string")?dataUrlBlob(v):v; if(fotos[k]) URL.revokeObjectURL(fotos[k]); blobs[k]=b; fotos[k]=URL.createObjectURL(b); return typeof v==="string"; }
+function tirarFoto(k){ if(fotos[k]) URL.revokeObjectURL(fotos[k]); delete fotos[k]; delete blobs[k]; delete origs[k]; delete marcas[k]; salvar("orig:"+k,null); salvar("marcas:"+k,null); }
+function marcarInicio(){ if(!inicio){ inicio=Date.now(); salvar("inicio",inicio); } }
+function dataVisita(){ const d=new Date(inicio||Date.now()); return d.toLocaleDateString("pt-BR")+" às "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
 let alvo = null;
 const $ = id => document.getElementById(id);
 
@@ -200,14 +252,16 @@ function carregarTudo(){
     try{
       if(!db) return res();
       const st=db.transaction("kv").objectStore("kv"); const req=st.openCursor();
-      req.onsuccess=()=>{ const c=req.result; if(c){ if(c.key.startsWith("foto:")) fotos[c.key.slice(5)]=c.value; else if(c.key==="tipo") tipo=c.value; else if(c.key==="viab") viab=c.value||""; else if(c.key==="desm") desm=c.value||""; else if(c.key.startsWith("campo:")){const el=$(c.key.slice(6)); if(el) el.value=c.value;} c.continue(); } else res(); };
+      const migrar=[];
+      req.onsuccess=()=>{ const c=req.result; if(!c){ migrar.forEach(k=>salvar("foto:"+k,blobs[k])); return res(); } if(c){ if(c.key.startsWith("foto:")){ const k=c.key.slice(5); if(setFoto(k,c.value)) migrar.push(k); recuperadas++; } else if(c.key==="inicio") inicio=c.value||0; else if(c.key.startsWith("orig:")) origs[c.key.slice(5)]=c.value; else if(c.key.startsWith("marcas:")) marcas[c.key.slice(7)]=c.value||[]; else if(c.key==="tipo") tipo=c.value; else if(c.key==="viab") viab=c.value||""; else if(c.key==="desm") desm=c.value||""; else if(c.key.startsWith("campo:")){const el=$(c.key.slice(6)); if(el){ el.value=c.value; if(c.value) camposRecuperados++; }} c.continue(); } };
       req.onerror=()=>res();
     }catch(e){ res(); }
   });
 }
 
-/* ---------- reduzir foto para não pesar ---------- */
+/* ---------- preparar foto: guarda o arquivo original; só reduz se for gigante ---------- */
 function reduzir(file){
+  if(file && file.size && file.size<=12*1024*1024 && /^image\/(jpeg|jpg|png|webp)$/i.test(file.type||"image/jpeg")) return Promise.resolve(file);
   return new Promise((res,rej)=>{
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -215,7 +269,7 @@ function reduzir(file){
       const max=4096, s=Math.min(1,max/Math.max(img.width,img.height));
       const c=document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
       c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg",.95));
+      URL.revokeObjectURL(url); c.toBlob(b=>b?res(b):rej(),"image/jpeg",.95);
     };
     img.onerror = ()=>{ URL.revokeObjectURL(url); rej(); };
     img.src = url;
@@ -230,6 +284,7 @@ function render(){
   $("box-desm").hidden = tipo!=="mt";
   $("box-mat").hidden = !(tipo==="bt"||tipo==="em");
   $("box-metr").hidden = !(tipo==="bt"||tipo==="em");
+  $("box-motivo").hidden = viab!=="nao";
   $("d-sim").setAttribute("aria-pressed",desm==="sim"); $("d-nao").setAttribute("aria-pressed",desm==="nao");
   const lista = LISTAS[tipo], grid=$("grid"); grid.innerHTML="";
   let feitas=0;
@@ -237,7 +292,9 @@ function render(){
     const k=tipo+"-"+i, f=fotos[k]; if(f) feitas++;
     const slot=document.createElement("div"); slot.className="slot"+(f?" filled":"");
     const pic=document.createElement("div"); pic.className="pic";
-    if(f){ const im=document.createElement("img"); im.src=f; im.alt=nome; pic.appendChild(im); }
+    if(f){ const im=document.createElement("img"); im.src=f; im.alt=nome; pic.appendChild(im);
+      const mb=document.createElement("button"); mb.type="button"; mb.className="marcar"; mb.textContent="✏️ MARCAR"; mb.setAttribute("aria-label","Marcar foto: "+nome);
+      mb.onclick=()=>abrirEditor(k,nome); pic.appendChild(mb); }
     else pic.innerHTML='<span class="plus">+</span><span class="tag">Falta foto</span>';
     slot.appendChild(pic);
     const fontes=document.createElement("div"); fontes.className="fontes";
@@ -246,13 +303,13 @@ function render(){
       const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.className="vh";
       if(cam) inp.setAttribute("capture","environment");
       inp.id=id+"-"+k; inp.setAttribute("aria-label",txt.slice(2)+": "+nome);
-      inp.addEventListener("change",()=>{ alvo=k; receber(inp.files&&inp.files[0]); });
+      inp.addEventListener("change",()=>{ alvo=k; receber(inp.files&&inp.files[0], cam); inp.value=""; });
       lb.appendChild(inp); fontes.appendChild(lb);
     });
     if(f){
       const ok=document.createElement("span"); ok.className="ok-badge"; ok.textContent="OK"; slot.appendChild(ok);
       const d=document.createElement("button"); d.className="del"; d.type="button"; d.textContent="✕"; d.setAttribute("aria-label","Remover foto: "+nome);
-      d.onclick=()=>{ delete fotos[k]; salvar("foto:"+k,null); render(); }; slot.appendChild(d);
+      d.onclick=()=>{ tirarFoto(k); salvar("foto:"+k,null); render(); }; slot.appendChild(d);
     }
     const cap=document.createElement("div"); cap.className="cap";
     cap.innerHTML='<span class="num">'+String(i+1).padStart(2,"0")+'</span><b></b>'; cap.querySelector("b").textContent=nome;
@@ -267,12 +324,16 @@ function render(){
   $("statusText").textContent = falta ? (falta===1?"Falta 1 foto":"Faltam "+falta+" fotos") : "Todas as fotos OK";
 }
 
-async function receber(file){
+async function receber(file, daCamera){
   if(!file||!alvo) return;
   try{
-    const d=await reduzir(file); fotos[alvo]=d; salvar("foto:"+alvo,d); render();
-    const [tp,ix]=alvo.split("-");
-    if(LISTAS[tp] && LISTAS[tp][+ix]==="Folha da viabilidade") lerEndereco(d);
+    const k=alvo;
+    const b=await reduzir(file);
+    delete origs[k]; delete marcas[k]; salvar("orig:"+k,null); salvar("marcas:"+k,null);
+    setFoto(k,b); salvar("foto:"+k,b); marcarInicio(); render();
+    const [tp,ix]=k.split("-"); const nome=(LISTAS[tp]||[])[+ix]||"";
+    if(nome==="Folha da viabilidade") lerEndereco(fotos[k]);
+    else if(daCamera && etiquetaPadrao(nome)) abrirEditor(k,nome);
   }
   catch(err){ toast("Não consegui abrir essa imagem. Tente outra foto.", true); }
 }
@@ -332,9 +393,9 @@ function mascaraTel(v){
 }
 ["f-resp-tel","f-viab-tel"].forEach(id=>{ const el=$(id); el.maxLength=15;
   el.addEventListener("input",()=>{ el.value=mascaraTel(el.value); }); });
-CAMPOS.forEach(id=>$(id).addEventListener("input",e=>{ salvar("campo:"+id,e.target.value); atualizarPreview(); }));
+CAMPOS.forEach(id=>$(id).addEventListener("input",e=>{ salvar("campo:"+id,e.target.value); marcarInicio(); atualizarPreview(); }));
 let viab="";
-function setViab(v){ viab=v; $("v-sim").setAttribute("aria-pressed",v==="sim"); $("v-nao").setAttribute("aria-pressed",v==="nao"); salvar("viab",v); atualizarPreview(); }
+function setViab(v){ viab=v; $("v-sim").setAttribute("aria-pressed",v==="sim"); $("v-nao").setAttribute("aria-pressed",v==="nao"); $("box-motivo").hidden = v!=="nao"; salvar("viab",v); atualizarPreview(); if(v==="nao" && !$("f-motivo").value.trim()) $("f-motivo").focus(); }
 $("v-sim").onclick=()=>setViab(viab==="sim"?"":"sim");
 $("v-nao").onclick=()=>setViab(viab==="nao"?"":"nao");
 let desm="";
@@ -356,7 +417,7 @@ function fone(v){
 }
 function resumo(){
   const end=$("f-end").value.trim(), resp=$("f-resp").value.trim(), vz=$("f-viab").value.trim(), obs=$("f-obs").value.trim();
-  let t="⚡ VISITA TÉCNICA "+NOMES[tipo]+" ⚡\n━━━━━━━━━━━━\n";
+  let t="⚡ VISITA TÉCNICA "+NOMES[tipo]+" ⚡\n━━━━━━━━━━━━\n📅 "+dataVisita()+"\n";
   const AL=(tipo==="mt" && desm==="sim");
   if(AL) t="🚨🚨🚨🚨🚨🚨🚨🚨\n*⚠️ ATENÇÃO ⚠️*\n*ELETROCENTRO DESMEMBRADO*\n🚨🚨🚨🚨🚨🚨🚨🚨\n\n"+t;
   const kva=$("f-kva").value; if(kva) t+="🔋 Gerador: "+kva+" kVA\n";
@@ -379,7 +440,7 @@ function resumo(){
   if(obs) t+="ℹ️ "+obs+"\n";
   t+="\n👷 Técnico: Reinaldo\n"+fone(TEC_TEL);
   if(viab==="sim") t+="✅ VIABILIDADE: SIM";
-  else if(viab==="nao") t+="❌ VIABILIDADE: NÃO";
+  else if(viab==="nao"){ t+="❌ VIABILIDADE: NÃO"; const mo=$("f-motivo").value.trim(); if(mo) t+="\n📝 Motivo: "+mo; }
   if(AL) t+="\n\n🚨 *ATENÇÃO: ELETROCENTRO DESMEMBRADO* 🚨";
   return t;
 }
@@ -406,7 +467,7 @@ function paraArquivo(dataUrl,nome){
 }
 function carregarImg(src){ return new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=src; }); }
 function carimbo(){ const d=new Date(); return d.toLocaleDateString("pt-BR").replace(/\//g,"-")+" "+String(d.getHours()).padStart(2,"0")+"h"+String(d.getMinutes()).padStart(2,"0"); }
-function itensComFoto(){ const L=LISTAS[tipo], r=[]; L.forEach((n,i)=>{ const f=fotos[tipo+"-"+i]; if(f) r.push({n,i,f}); }); return r; }
+function itensComFoto(){ const L=LISTAS[tipo], r=[]; L.forEach((n,i)=>{ const f=fotos[tipo+"-"+i]; if(f) r.push({n,i,f,b:blobs[tipo+"-"+i]}); }); return r; }
 function paraBlob(c){ return new Promise(r=>c.toBlob(r,"image/jpeg",.95)); }
 async function enviarOuBaixar(arquivos,msgBaixado){
   try{ await navigator.clipboard.writeText(resumo()); }catch(e){}
@@ -450,7 +511,7 @@ function mostrarPartes(){
 async function enviarSoltas(){
   $("partes").hidden=true;
   const itens=itensComFoto(); if(!itens.length){ toast("Nenhuma foto ainda. Toque nos quadros para adicionar.", true); return; }
-  const arquivos=itens.map((it,j)=>paraArquivo(it.f,"IMG_"+Date.now()+"_"+j+".jpg"));
+  const arquivos=itens.map((it,j)=>new File([it.b],"IMG_"+Date.now()+"_"+j+".jpg",{type:it.b.type||"image/jpeg"}));
   const cabe = !navigator.canShare || navigator.canShare({files:arquivos});
   if(cabe && await compartilhar(arquivos)) return;
   partes=[]; for(let i=0;i<arquivos.length;i+=5) partes.push(arquivos.slice(i,i+5));
@@ -482,16 +543,133 @@ const painelAntigo=async ()=>{
   }
   enviarOuBaixar(arquivos,"Painel salvo em Downloads ("+paginas+" imagens). Resumo copiado.");
 };
+/* ---------- editor de marcação: escolhe a etiqueta e toca na foto ---------- */
+const ETIQUETAS=["PONTO DE CONEXÃO","ATERRAMENTO","NEUTRO","FASE R","FASE S","FASE T","DISJUNTOR","QUADRO","LOCAL DO GERADOR","NH","ELETROCENTRO"];
+const SEQUENCIA=["FASE R","FASE S","FASE T","NEUTRO"];
+function etiquetaPadrao(nome){
+  const n=(nome||"").toLowerCase();
+  if(n.includes("conexão")) return "PONTO DE CONEXÃO";
+  if(n.includes("aterramento")) return "ATERRAMENTO";
+  if(n.includes("identificação das fases")) return "FASE R";
+  if(n.includes("local de instalação do gerador")||n==="local do gerador") return "LOCAL DO GERADOR";
+  if(n.includes("dentro do quadro")||n.includes("local do quadro")) return "QUADRO";
+  if(n.includes("nh")) return "NH";
+  if(n.includes("eletrocentro")) return "ELETROCENTRO";
+  return "";
+}
+const ED={k:null,img:null,lista:[],sel:"",extras:[]};
+const cv=$("ed-cv");
+function corpoTravado(on){ document.body.style.overflow=on?"hidden":""; }
+function montarChips(){
+  const box=$("ed-chips"); box.innerHTML="";
+  [...ETIQUETAS,...ED.extras.filter(e=>!ETIQUETAS.includes(e))].forEach(t=>{
+    const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=t;
+    b.setAttribute("aria-pressed",t===ED.sel); b.onclick=()=>{ ED.sel=t; $("ed-outra").hidden=true; montarChips(); };
+    box.appendChild(b);
+  });
+  const o=document.createElement("button"); o.type="button"; o.className="chip"; o.textContent="+ Outra";
+  o.onclick=()=>{ $("ed-outra").hidden=false; $("ed-txt").value=""; $("ed-txt").focus(); };
+  box.appendChild(o);
+  const atual=box.querySelector('[aria-pressed="true"]'); if(atual) atual.scrollIntoView({inline:"center",block:"nearest"});
+}
+function confirmarOutra(){ const t=$("ed-txt").value.trim().toUpperCase(); $("ed-outra").hidden=true; $("ed-txt").blur();
+  if(!t) return; if(!ED.extras.includes(t)) ED.extras.push(t); try{ localStorage.setItem("etiquetas-extras",JSON.stringify(ED.extras)); }catch(e){} ED.sel=t; montarChips(); }
+$("ed-ok").onclick=confirmarOutra;
+$("ed-txt").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); confirmarOutra(); } });
+function caixa(x,W,H,m,ocupadas,pontos){
+  const fs=Math.max(22,Math.round(W*0.045)), pad=fs*0.45;
+  x.font="bold "+fs+"px Arial"; const tw=x.measureText(m.t).width;
+  const w=tw+pad*2, h=fs+pad*1.5, D=Math.max(W,H);
+  // procura um lugar para a etiqueta que não fique em cima de outra etiqueta nem de outro ponto
+  let melhor=null;
+  for(const dist of [0.16,0.24,0.32]) for(const g of [-90,-60,-120,90,60,120,0,180,-30,-150,30,150]){
+    const r=g*Math.PI/180, cx=m.x+Math.cos(r)*D*dist, cy=m.y+Math.sin(r)*D*dist;
+    const bx=Math.min(Math.max(8,cx-w/2),W-w-8), by=Math.min(Math.max(8,cy-h/2),H-h-8);
+    let pena=Math.hypot(bx-(cx-w/2),by-(cy-h/2))*0.5+dist*D*0.05;
+    for(const o of ocupadas){ const ox=Math.max(0,Math.min(bx+w,o.bx+o.w+12)-Math.max(bx,o.bx-12)), oy=Math.max(0,Math.min(by+h,o.by+o.h+12)-Math.max(by,o.by-12)); pena+=ox*oy; }
+    for(const q of pontos){ if(q.x>bx-20&&q.x<bx+w+20&&q.y>by-20&&q.y<by+h+20) pena+=w*h; }
+    if(m.x>bx-10&&m.x<bx+w+10&&m.y>by-10&&m.y<by+h+10) pena+=w*h*2;
+    if(!melhor||pena<melhor.pena) melhor={bx,by,w,h,fs,pad,pena};
+  }
+  return melhor;
+}
+function desenharMarca(x,W,H,m,c,parte){
+  const lw=Math.max(5,W*0.009), cab=lw*4.5;
+  // ponto de saída da seta: borda da etiqueta mais perto do ponto
+  const sx=Math.min(Math.max(m.x,c.bx),c.bx+c.w), sy=Math.min(Math.max(m.y,c.by),c.by+c.h);
+  const ang=Math.atan2(m.y-sy,m.x-sx);
+  const ex=m.x-Math.cos(ang)*cab*0.7, ey=m.y-Math.sin(ang)*cab*0.7;
+  if(parte==="seta"){
+  x.lineCap="round";
+  // contorno branco para aparecer em fundo escuro ou claro
+  x.strokeStyle="#ffffff"; x.lineWidth=lw*1.9; x.beginPath(); x.moveTo(sx,sy); x.lineTo(ex,ey); x.stroke();
+  x.strokeStyle="#ff2d2d"; x.lineWidth=lw; x.beginPath(); x.moveTo(sx,sy); x.lineTo(ex,ey); x.stroke();
+  x.beginPath(); x.moveTo(m.x,m.y);
+  x.lineTo(m.x-cab*Math.cos(ang-0.45),m.y-cab*Math.sin(ang-0.45));
+  x.lineTo(m.x-cab*Math.cos(ang+0.45),m.y-cab*Math.sin(ang+0.45)); x.closePath();
+  x.lineWidth=lw*0.9; x.strokeStyle="#ffffff"; x.stroke(); x.fillStyle="#ff2d2d"; x.fill();
+  return; }
+  x.font="bold "+c.fs+"px Arial";
+  // etiqueta
+  const r=c.h*0.22; x.beginPath();
+  x.moveTo(c.bx+r,c.by); x.arcTo(c.bx+c.w,c.by,c.bx+c.w,c.by+c.h,r); x.arcTo(c.bx+c.w,c.by+c.h,c.bx,c.by+c.h,r);
+  x.arcTo(c.bx,c.by+c.h,c.bx,c.by,r); x.arcTo(c.bx,c.by,c.bx+c.w,c.by,r); x.closePath();
+  x.fillStyle="#ffffff"; x.fill(); x.lineWidth=Math.max(3,lw*0.6); x.strokeStyle="#ff2d2d"; x.stroke();
+  x.fillStyle="#111111"; x.textBaseline="middle"; x.fillText(m.t,c.bx+c.pad,c.by+c.h/2+c.fs*0.05); x.textBaseline="alphabetic";
+}
+function redesenhar(){ const x=cv.getContext("2d"), W=cv.width, H=cv.height; x.drawImage(ED.img,0,0,W,H);
+  const ocupadas=[]; const cx=ED.lista.map(m=>{ const c=caixa(x,W,H,m,ocupadas,ED.lista.filter(o=>o!==m)); ocupadas.push(c); return c; });
+  // primeiro todas as setas, depois as etiquetas por cima
+  ED.lista.forEach((m,i)=>desenharMarca(x,W,H,m,cx[i],"seta")); ED.lista.forEach((m,i)=>desenharMarca(x,W,H,m,cx[i],"etq")); }
+async function abrirEditor(k,nome){
+  const base=origs[k]||blobs[k]; if(!base) return;
+  const url=URL.createObjectURL(base); const im=await carregarImg(url); URL.revokeObjectURL(url);
+  if(!im){ toast("Não consegui abrir a foto para marcar.",true); return; }
+  ED.k=k; ED.img=im; ED.lista=(marcas[k]||[]).map(m=>({...m}));
+  try{ ED.extras=JSON.parse(localStorage.getItem("etiquetas-extras")||"[]"); }catch(e){ ED.extras=[]; }
+  ED.sel=etiquetaPadrao(nome)||ED.sel||"PONTO DE CONEXÃO";
+  cv.width=im.naturalWidth; cv.height=im.naturalHeight;
+  $("ed-tit").textContent=nome; $("ed-outra").hidden=true; $("ed").hidden=false; corpoTravado(true);
+  montarChips(); redesenhar();
+}
+function fecharEditor(){ $("ed").hidden=true; corpoTravado(false); ED.img=null; }
+cv.addEventListener("pointerup",ev=>{
+  if(!ED.img||!ED.sel) return;
+  const r=cv.getBoundingClientRect();
+  const m={x:(ev.clientX-r.left)*cv.width/r.width, y:(ev.clientY-r.top)*cv.height/r.height, t:ED.sel};
+  ED.lista.push(m); redesenhar();
+  const i=SEQUENCIA.indexOf(ED.sel); if(i>=0 && i<SEQUENCIA.length-1){ ED.sel=SEQUENCIA[i+1]; montarChips(); }
+});
+$("ed-undo").onclick=()=>{ const m=ED.lista.pop(); if(m && SEQUENCIA.includes(m.t)){ ED.sel=m.t; montarChips(); } if(ED.img) redesenhar(); };
+$("ed-limpar").onclick=()=>{ ED.lista=[]; if(ED.img) redesenhar(); };
+$("ed-cancel").onclick=fecharEditor;
+$("ed-save").onclick=async ()=>{
+  const k=ED.k; if(!k||!ED.img) return fecharEditor();
+  const orig=origs[k]||blobs[k];
+  if(!ED.lista.length){
+    if(origs[k]){ setFoto(k,orig); salvar("foto:"+k,orig); delete origs[k]; delete marcas[k]; salvar("orig:"+k,null); salvar("marcas:"+k,null); }
+    fecharEditor(); render(); return;
+  }
+  redesenhar();
+  const b=await new Promise(r=>cv.toBlob(r,"image/jpeg",.92));
+  if(!b){ toast("Não consegui salvar a marcação.",true); return; }
+  origs[k]=orig; marcas[k]=ED.lista; salvar("orig:"+k,orig); salvar("marcas:"+k,ED.lista);
+  setFoto(k,b); salvar("foto:"+k,b); fecharEditor(); render(); toast("Foto marcada e salva no quadro.");
+};
+
 $("reset").onclick=()=>{ $("confirm").hidden=false; $("reset").hidden=true; };
 $("no").onclick=()=>{ $("confirm").hidden=true; $("reset").hidden=false; };
 $("yes").onclick=()=>{
-  Object.keys(fotos).forEach(k=>salvar("foto:"+k,null)); fotos={};
+  Object.keys(fotos).forEach(k=>{ salvar("foto:"+k,null); tirarFoto(k); }); inicio=0; salvar("inicio",null); $("recup").hidden=true;
   CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); setViab(""); setDesm("");
   $("confirm").hidden=true; $("reset").hidden=false; $("fallback").hidden=true; render(); toast("Pronto para nova visita.");
 };
 
 render();
-abrirDB().then(carregarTudo).then(render);
+$("recup-x").onclick=()=>{ $("recup").hidden=true; };
+abrirDB().then(carregarTudo).then(()=>{ render();
+  if(recuperadas || camposRecuperados){ $("recup-txt").textContent="✅ Visita recuperada"+(recuperadas?" ("+recuperadas+(recuperadas===1?" foto)":" fotos)"):"")+". Continue de onde parou."; $("recup").hidden=false; }
+});
 try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
 if("serviceWorker" in navigator){ window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }); }
 </script>
