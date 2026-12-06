@@ -201,7 +201,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <b id="ed-tit"></b>
     <button type="button" class="eb save" id="ed-save">Salvar</button>
   </div>
-  <div class="ed-hint" id="ed-hint">Escolha a etiqueta e toque na foto onde ela deve apontar.</div>
+  <div class="ed-hint" id="ed-hint">Toque na foto para marcar. Para ajustar, arraste a ponta da seta ou a etiqueta.</div>
   <div class="ed-stage"><canvas id="ed-cv" aria-label="Foto para marcar"></canvas></div>
   <div class="ed-out" id="ed-outra" hidden><input id="ed-txt" type="text" maxlength="30" placeholder="Digite a etiqueta" enterkeyhint="done"><button type="button" class="eb save" id="ed-ok">OK</button></div>
   <div class="ed-chips" id="ed-chips" role="group" aria-label="Etiquetas"></div>
@@ -580,6 +580,8 @@ function caixa(x,W,H,m,ocupadas,pontos){
   const fs=Math.max(22,Math.round(W*0.045)), pad=fs*0.45;
   x.font="bold "+fs+"px Arial"; const tw=x.measureText(m.t).width;
   const w=tw+pad*2, h=fs+pad*1.5, D=Math.max(W,H);
+  // etiqueta arrastada pelo técnico: fica onde ele soltou
+  if(m.lx!=null){ const bx=Math.min(Math.max(4,m.lx-w/2),W-w-4), by=Math.min(Math.max(4,m.ly-h/2),H-h-4); return {bx,by,w,h,fs,pad}; }
   // procura um lugar para a etiqueta que não fique em cima de outra etiqueta nem de outro ponto
   let melhor=null;
   for(const dist of [0.16,0.24,0.32]) for(const g of [-90,-60,-120,90,60,120,0,180,-30,-150,30,150]){
@@ -619,6 +621,7 @@ function desenharMarca(x,W,H,m,c,parte){
 }
 function redesenhar(){ const x=cv.getContext("2d"), W=cv.width, H=cv.height; x.drawImage(ED.img,0,0,W,H);
   const ocupadas=[]; const cx=ED.lista.map(m=>{ const c=caixa(x,W,H,m,ocupadas,ED.lista.filter(o=>o!==m)); ocupadas.push(c); return c; });
+  ED.caixas=cx;
   // primeiro todas as setas, depois as etiquetas por cima
   ED.lista.forEach((m,i)=>desenharMarca(x,W,H,m,cx[i],"seta")); ED.lista.forEach((m,i)=>desenharMarca(x,W,H,m,cx[i],"etq")); }
 async function abrirEditor(k,nome){
@@ -633,13 +636,36 @@ async function abrirEditor(k,nome){
   montarChips(); redesenhar();
 }
 function fecharEditor(){ $("ed").hidden=true; corpoTravado(false); ED.img=null; }
-cv.addEventListener("pointerup",ev=>{
-  if(!ED.img||!ED.sel) return;
-  const r=cv.getBoundingClientRect();
-  const m={x:(ev.clientX-r.left)*cv.width/r.width, y:(ev.clientY-r.top)*cv.height/r.height, t:ED.sel};
-  ED.lista.push(m); redesenhar();
-  const i=SEQUENCIA.indexOf(ED.sel); if(i>=0 && i<SEQUENCIA.length-1){ ED.sel=SEQUENCIA[i+1]; montarChips(); }
+function ptCv(ev){ const r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*cv.width/r.width, y:(ev.clientY-r.top)*cv.height/r.height, esc:cv.width/r.width}; }
+let arr=null;
+cv.addEventListener("pointerdown",ev=>{
+  if(!ED.img) return; ev.preventDefault(); const p=ptCv(ev); const raio=28*p.esc;
+  arr={p0:p,mov:false,m:null,parte:null};
+  // de trás para frente: a marcação de cima tem preferência
+  for(let i=ED.lista.length-1;i>=0;i--){ const m=ED.lista[i];
+    if(Math.hypot(p.x-m.x,p.y-m.y)<raio){ arr.m=m; arr.parte="ponta"; break; }
+    const c=(ED.caixas||[])[i]; if(c && p.x>=c.bx-raio*0.3 && p.x<=c.bx+c.w+raio*0.3 && p.y>=c.by-raio*0.3 && p.y<=c.by+c.h+raio*0.3){ arr.m=m; arr.parte="etq"; arr.dx=p.x-(c.bx+c.w/2); arr.dy=p.y-(c.by+c.h/2); break; }
+  }
+  try{ cv.setPointerCapture(ev.pointerId); }catch(e){}
 });
+cv.addEventListener("pointermove",ev=>{
+  if(!arr) return; const p=ptCv(ev);
+  if(!arr.mov && Math.hypot(p.x-arr.p0.x,p.y-arr.p0.y)<8*p.esc) return;
+  arr.mov=true; if(!arr.m) return;
+  const X=Math.min(Math.max(0,p.x),cv.width), Y=Math.min(Math.max(0,p.y),cv.height);
+  if(arr.parte==="ponta"){ arr.m.x=X; arr.m.y=Y; if(arr.m.lx==null){ const c=ED.caixas[ED.lista.indexOf(arr.m)]; arr.m.lx=c.bx+c.w/2; arr.m.ly=c.by+c.h/2; } }
+  else { arr.m.lx=X-arr.dx; arr.m.ly=Y-arr.dy; }
+  redesenhar();
+});
+function soltar(ev){
+  if(!arr) return; const a=arr; arr=null;
+  if(a.mov || a.m) return;          // arrastou ou tocou numa marcação: não cria outra
+  if(!ED.sel) return;
+  ED.lista.push({x:a.p0.x,y:a.p0.y,t:ED.sel}); redesenhar();
+  const i=SEQUENCIA.indexOf(ED.sel); if(i>=0 && i<SEQUENCIA.length-1){ ED.sel=SEQUENCIA[i+1]; montarChips(); }
+}
+cv.addEventListener("pointerup",soltar);
+cv.addEventListener("pointercancel",()=>{ arr=null; });
 $("ed-undo").onclick=()=>{ const m=ED.lista.pop(); if(m && SEQUENCIA.includes(m.t)){ ED.sel=m.t; montarChips(); } if(ED.img) redesenhar(); };
 $("ed-limpar").onclick=()=>{ ED.lista=[]; if(ED.img) redesenhar(); };
 $("ed-cancel").onclick=fecharEditor;
