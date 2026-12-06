@@ -143,14 +143,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .tr-total b{font-family:var(--display);font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
 .tr-total span{color:var(--muted);font-size:.9rem}
 .sub{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-#mapa{flex:1;min-height:0;background:#1a2129}
-.mapa-info{position:absolute;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:500;background:rgba(13,17,22,.85);color:#fff;border-radius:12px;padding:8px 14px;text-align:center;pointer-events:none;max-width:calc(100% - 32px)}
-.mapa-info b{display:block;font-family:var(--display);font-size:2rem;line-height:1;color:#f2b628;font-variant-numeric:tabular-nums}
-.mapa-info span{font-size:.82rem}
-.mapa-bot{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:10px max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px));background:var(--surface);border-top:1px solid var(--line)}
-.mapa-bot .btn{padding:12px 6px}
-.pt-mapa{width:22px;height:22px;border-radius:50%;background:#ff2d2d;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);margin:-11px 0 0 -11px}
-.pt-mapa.ini{background:#2ee59d}
 .ed-lbl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#93a0ad;padding:2px 14px 0}
 .ed-chips{padding-top:6px;padding-bottom:6px}
 .chip-seta{display:flex;align-items:center;justify-content:center;width:58px;height:44px;padding:0}
@@ -215,7 +207,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
         <button type="button" class="btn mini" id="metr-mais" aria-label="Mais 1 metro">+1</button>
       </div>
       <div class="medir-btns">
-        <button type="button" class="btn" id="mapa-btn">🗺️ Medir no mapa</button>
+        <button type="button" class="btn" id="earth-btn">🌍 Medir no Google Earth</button>
       </div>
       <span class="metr-det" id="metr-det"></span>
       <span class="trena-msg" id="trena-msg" aria-live="polite"></span>
@@ -251,19 +243,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <p class="note">As fotos e o relatório ficam salvos neste celular enquanto você trabalha. Se o app fechar, é só abrir de novo que a visita continua de onde parou. Só apaga quando você tocar em "Nova visita".</p>
   </div>
 
-</div>
-
-<div class="folha" id="mp-folha" hidden>
-  <div class="folha-top"><button type="button" class="btn" id="mp-sair">Cancelar</button><b>Medir no mapa</b><button type="button" class="btn primary" id="mp-usar">Usar</button></div>
-  <div style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column">
-    <div id="mapa"></div>
-    <div class="mapa-info"><b id="mp-total">0,0 m</b><span id="mp-txt">Toque no gerador, nas curvas e no quadro</span></div>
-  </div>
-  <div class="mapa-bot">
-    <button type="button" class="btn" id="mp-desf">↶ Desfazer</button>
-    <button type="button" class="btn" id="mp-limp">Limpar</button>
-    <button type="button" class="btn" id="mp-aqui">📍 Onde estou</button>
-  </div>
 </div>
 
 <div class="ed" id="ed" hidden>
@@ -829,63 +808,28 @@ $("metr-mais").addEventListener("click",()=>setDet(""));
 function abrirFolha(id){ $(id).hidden=false; document.body.style.overflow="hidden"; }
 function fecharFolha(id){ $(id).hidden=true; document.body.style.overflow=""; }
 
-/* ---------- medir no mapa de satélite ---------- */
-let leafP=null, mapa=null, mpPts=[], mpMarcas=[], mpLinha=null, mpEu=null;
-function carregarLeaflet(){
-  if(window.L) return Promise.resolve();
-  if(leafP) return leafP;
-  leafP=new Promise((res,rej)=>{
-    const css=document.createElement("link"); css.rel="stylesheet"; css.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
-    const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
-    s.onload=()=>res(); s.onerror=()=>{ leafP=null; rej(); }; document.head.appendChild(s); });
-  return leafP;
+/* ---------- medir no Google Earth: abre o app já no local ---------- */
+function abrirEarth(lat,lng){
+  const alvo = lat!=null ? "earth.google.com/web/@"+lat.toFixed(6)+","+lng.toFixed(6)+",760a,90d,35y,0h,0t,0r" : "earth.google.com/web/";
+  const a=document.createElement("a");
+  a.href = /Android/i.test(navigator.userAgent) ? "intent://"+alvo+"#Intent;scheme=https;package=com.google.earth;end" : "https://"+alvo;
+  a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove();
+  trenaMsg(""); toast("No Google Earth: régua → Medir distância. Depois volte e digite o total.");
 }
-function mpConta(){ let d=0; for(let i=1;i<mpPts.length;i++) d+=mapa.distance(mpPts[i-1],mpPts[i]); return d; }
-function mpDesenhar(){
-  mpMarcas.forEach(m=>mapa.removeLayer(m)); mpMarcas=[];
-  mpPts.forEach((p,i)=>{ const m=L.marker(p,{draggable:true,icon:L.divIcon({className:"",html:'<div class="pt-mapa'+(i===0?' ini':'')+'"></div>',iconSize:[0,0]})}).addTo(mapa);
-    m.on("drag",e=>{ mpPts[i]=e.target.getLatLng(); mpLinha.setLatLngs(mpPts); mpTexto(); }); mpMarcas.push(m); });
-  mpLinha.setLatLngs(mpPts); mpTexto();
-}
-function mpTexto(){ const d=mpConta(); $("mp-total").textContent=fmt(d);
-  $("mp-txt").textContent= mpPts.length===0?"Toque no gerador, nas curvas e no quadro": mpPts.length===1?"Agora toque nas curvas e no quadro":(mpPts.length-1)+(mpPts.length===2?" trecho":" trechos")+" · arraste um ponto para ajustar"; }
-function irParaMim(){
-  if(!navigator.geolocation){ return; }
-  $("mp-txt").textContent="Procurando sua localização…";
-  navigator.geolocation.getCurrentPosition(pos=>{
-    const ll=[pos.coords.latitude,pos.coords.longitude];
-    mapa.setView(ll,20);
-    if(mpEu) mapa.removeLayer(mpEu);
-    mpEu=L.circleMarker(ll,{radius:8,color:"#fff",weight:3,fillColor:"#2f7bff",fillOpacity:1}).addTo(mapa);
-    mpTexto();
-  },()=>{ $("mp-txt").textContent="Não consegui sua localização. Arraste o mapa até o local."; },{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
-}
-$("mapa-btn").onclick=async ()=>{
+$("earth-btn").onclick=()=>{
   trenaMsg("");
-  if(!navigator.onLine){ trenaMsg("O mapa precisa de internet. Sem sinal, use Medir por trechos."); return; }
-  try{ await carregarLeaflet(); }catch(e){ trenaMsg("Não consegui carregar o mapa. Confira a internet."); return; }
-  abrirFolha("mp-folha");
-  if(!mapa){
-    mapa=L.map("mapa",{zoomControl:true,attributionControl:true,maxZoom:21}).setView([-23.55,-46.63],12);
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:19,maxZoom:21,attribution:"Imagens © Esri"}).addTo(mapa);
-    mpLinha=L.polyline([],{color:"#ff2d2d",weight:5}).addTo(mapa);
-    mapa.on("click",e=>{ mpPts.push(e.latlng); mpDesenhar(); });
-    setTimeout(()=>{ mapa.invalidateSize(); irParaMim(); },80);
-  } else { setTimeout(()=>mapa.invalidateSize(),80); }
-  mpTexto();
+  if(!navigator.geolocation){ abrirEarth(); return; }
+  $("metr-det").textContent="📍 Pegando sua localização…";
+  let feito=false; const ir=(la,ln)=>{ if(feito) return; feito=true; $("metr-det").textContent=$("f-metr-det").value?("ℹ️ "+$("f-metr-det").value):""; abrirEarth(la,ln); };
+  navigator.geolocation.getCurrentPosition(p=>ir(p.coords.latitude,p.coords.longitude),()=>ir(),{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+  setTimeout(()=>ir(),9000);
 };
-$("mp-aqui").onclick=()=>irParaMim();
-$("mp-desf").onclick=()=>{ if(!mpPts.length) return; mpPts.pop(); mpDesenhar(); };
-$("mp-limp").onclick=()=>{ mpPts=[]; mpDesenhar(); };
-$("mp-sair").onclick=()=>fecharFolha("mp-folha");
-$("mp-usar").onclick=()=>{ if(mpPts.length<2){ $("mp-txt").textContent="Marque pelo menos 2 pontos: gerador e quadro."; return; }
-  const d=mpConta(); fecharFolha("mp-folha"); porMetros(d); setDet("medido no mapa, "+(mpPts.length-1)+((mpPts.length-1)===1?" trecho":" trechos"));
-  toast("Metragem: "+fmt(d)+". Some subidas e descidas com +1."); };
+
 $("reset").onclick=()=>{ $("confirm").hidden=false; $("reset").hidden=true; };
 $("no").onclick=()=>{ $("confirm").hidden=true; $("reset").hidden=false; };
 $("yes").onclick=()=>{
   Object.keys(fotos).forEach(k=>{ salvar("foto:"+k,null); tirarFoto(k); }); inicio=0; salvar("inicio",null); $("recup").hidden=true;
-  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); setViab(""); setDesm(""); $("metr-det").textContent=""; mpPts=[]; if(mapa) mpDesenhar();
+  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); setViab(""); setDesm(""); $("metr-det").textContent="";
   $("confirm").hidden=true; $("reset").hidden=false; $("fallback").hidden=true; render(); toast("Pronto para nova visita.");
 };
 
