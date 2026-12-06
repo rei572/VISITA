@@ -115,6 +115,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .ed-out{display:flex;gap:8px;padding:6px 12px}
 .ed-out input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px;border-radius:10px;border:1px solid #3a4552;background:#0d1116;color:#fff;text-transform:uppercase}
 .ed-bot{display:flex;gap:8px;justify-content:center;padding:4px 12px 12px}
+.metr-box{display:flex;flex-direction:column;gap:6px}
+.metr-box>label{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.metr-linha{display:flex;gap:8px}
+.metr-linha input{flex:1;min-width:0;text-align:center;font-size:1.15rem!important;font-weight:700}
+.btn.mini{padding:10px 14px;font-weight:700;min-width:56px}
+.trena-msg{font-size:.85rem;color:var(--miss);font-weight:600;min-height:1em}
+/* trena: tela por cima da câmera, um tema só */
+.trena{position:fixed;inset:0;z-index:60;pointer-events:none;color:#fff;font-family:var(--body);display:flex;flex-direction:column;justify-content:space-between;
+  padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.trena-top{pointer-events:auto;align-self:center;background:rgba(0,0,0,.65);border-radius:14px;padding:10px 16px;text-align:center}
+.trena-top b{display:block;font-family:var(--display);font-size:2.4rem;line-height:1;font-variant-numeric:tabular-nums;color:#f2b628}
+.trena-top span{font-size:.9rem;color:#d9e1e8}
+.trena-mira{align-self:center;width:28px;height:28px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.trena-bot{pointer-events:auto;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+.trena-bot button{font:inherit;font-weight:700;font-size:1rem;border:0;border-radius:12px;padding:16px 8px;background:rgba(26,33,41,.9);color:#fff}
+.trena-bot .marcar-pt{background:#f2b628;color:#1a1400;font-size:1.1rem}
+.trena-fim{pointer-events:auto;font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;background:#2ee59d;color:#062b18;font-size:1.05rem}
+.trena-sair{pointer-events:auto;position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 12px;background:rgba(0,0,0,.65);color:#fff}
 .ed-lbl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#93a0ad;padding:2px 14px 0}
 .ed-chips{padding-top:6px;padding-bottom:6px}
 .chip-seta{display:flex;align-items:center;justify-content:center;width:58px;height:44px;padding:0}
@@ -171,7 +189,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <label style="grid-column:1/-1">📞 Telefone do responsável<input id="f-resp-tel" type="tel" inputmode="numeric" placeholder="(11) 91234-5678"></label>
     <label style="grid-column:1/-1">🤝 Viabilizador<input id="f-viab" type="text" placeholder="Nome do viabilizador"></label>
     <label style="grid-column:1/-1">📞 Telefone do viabilizador<input id="f-viab-tel" type="tel" inputmode="numeric" placeholder="(11) 91234-5678"></label>
-    <label style="grid-column:1/-1" id="box-metr">📏 Metragem de cabos até o quadro (m)<input id="f-metr" type="text" inputmode="decimal" placeholder="Ex.: 35"></label>
+    <div style="grid-column:1/-1" id="box-metr" class="metr-box">
+      <label for="f-metr">📏 Metragem de cabos até o quadro (m)</label>
+      <div class="metr-linha">
+        <button type="button" class="btn mini" id="metr-menos" aria-label="Menos 1 metro">−1</button>
+        <input id="f-metr" type="text" inputmode="decimal" placeholder="Ex.: 35">
+        <button type="button" class="btn mini" id="metr-mais" aria-label="Mais 1 metro">+1</button>
+      </div>
+      <button type="button" class="btn" id="trena-btn">📐 Medir com a trena</button>
+      <span class="trena-msg" id="trena-msg" aria-live="polite"></span>
+    </div>
     <div class="metr3" id="box-mat" style="grid-column:1/-1">
       <label>🔩 Parafusos p/ emenda<input id="f-paraf" type="text" inputmode="numeric" placeholder="Qtd."></label>
       <label>🔌 Cabos adicionais<input id="f-cabos" type="text" inputmode="numeric" placeholder="Qtd."></label>
@@ -202,6 +229,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <p class="note">As fotos e o relatório ficam salvos neste celular enquanto você trabalha. Se o app fechar, é só abrir de novo que a visita continua de onde parou. Só apaga quando você tocar em "Nova visita".</p>
   </div>
 
+</div>
+
+<div class="trena" id="trena" hidden>
+  <div class="trena-top"><b id="trena-total">0,0 m</b><span id="trena-info">Aponte para o chão no gerador e toque em Marcar ponto</span></div>
+  <button type="button" class="trena-sair" id="trena-sair">✕ Sair</button>
+  <div class="trena-mira" aria-hidden="true"></div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <button type="button" class="trena-fim" id="trena-fim">✅ Concluir e usar a medida</button>
+    <div class="trena-bot">
+      <button type="button" id="trena-desf">↶ Desfazer</button>
+      <button type="button" class="marcar-pt" id="trena-pt">＋ Marcar ponto</button>
+      <button type="button" id="trena-limp">Limpar</button>
+    </div>
+  </div>
 </div>
 
 <div class="ed" id="ed" hidden>
@@ -749,6 +790,88 @@ $("ed-save").onclick=async ()=>{
   origs[k]=orig; marcas[k]=lista; salvar("orig:"+k,orig); salvar("marcas:"+k,lista);
   setFoto(k,b); salvar("foto:"+k,b); fecharEditor(); render(); toast("Foto marcada e salva no quadro.");
 };
+
+/* ---------- metragem: ajuste manual ---------- */
+function lerMetros(){ const v=parseFloat(String($("f-metr").value).replace(",",".").replace(/[^\d.]/g,"")); return isNaN(v)?0:v; }
+function porMetros(v){ v=Math.max(0,Math.round(v*10)/10); $("f-metr").value=String(v).replace(".",","); salvar("campo:f-metr",$("f-metr").value); marcarInicio(); atualizarPreview(); }
+$("metr-menos").onclick=()=>porMetros(lerMetros()-1);
+$("metr-mais").onclick=()=>porMetros(lerMetros()+1);
+
+/* ---------- trena virtual (realidade aumentada) ---------- */
+let trena=null, threeP=null;
+function carregarThree(){
+  if(window.THREE) return Promise.resolve();
+  if(threeP) return threeP;
+  threeP=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+    s.onload=()=>res(); s.onerror=()=>{ threeP=null; rej(); }; document.head.appendChild(s); });
+  return threeP;
+}
+function trenaMsg(t){ $("trena-msg").textContent=t||""; }
+function fmt(m){ return m.toFixed(1).replace(".",",")+" m"; }
+function trenaAtualizar(){
+  const T=trena; if(!T) return;
+  let tot=0; for(let i=1;i<T.pts.length;i++) tot+=T.pts[i].distanceTo(T.pts[i-1]);
+  const viva=(T.pts.length && T.mira.visible)? T.pts[T.pts.length-1].distanceTo(T.miraPos):0;
+  T.total=tot;
+  $("trena-total").textContent=fmt(tot+viva);
+  $("trena-info").textContent = !T.mira.visible ? "Movimente o celular devagar apontando para o chão…" :
+    T.pts.length===0 ? "Aponte para o chão no gerador e toque em Marcar ponto" :
+    "Trecho atual: "+fmt(viva)+" · "+T.pts.length+(T.pts.length===1?" ponto":" pontos")+" · marque cada curva do cabo";
+  // linhas
+  const arr=[]; T.pts.forEach(p=>arr.push(p.x,p.y,p.z)); if(T.pts.length && T.mira.visible) arr.push(T.miraPos.x,T.miraPos.y,T.miraPos.z);
+  T.linha.geometry.setAttribute("position",new THREE.Float32BufferAttribute(arr,3)); T.linha.geometry.setDrawRange(0,arr.length/3);
+}
+async function abrirTrena(){
+  trenaMsg("");
+  if(!navigator.xr){ trenaMsg("Este celular ou navegador não tem a trena. Digite a metragem."); return; }
+  let ok=false; try{ ok=await navigator.xr.isSessionSupported("immersive-ar"); }catch(e){}
+  if(!ok){ trenaMsg("Seu celular não tem realidade aumentada (ARCore). Digite a metragem."); return; }
+  try{ await carregarThree(); }catch(e){ trenaMsg("Precisa de internet na primeira vez que usar a trena."); return; }
+  const ov=$("trena"); ov.hidden=false;
+  let session;
+  try{ session=await navigator.xr.requestSession("immersive-ar",{requiredFeatures:["hit-test"],optionalFeatures:["dom-overlay"],domOverlay:{root:ov}}); }
+  catch(e){ ov.hidden=true; trenaMsg("Não consegui abrir a câmera da trena. Confira a permissão da câmera."); return; }
+  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true}); renderer.setPixelRatio(window.devicePixelRatio); renderer.setSize(innerWidth,innerHeight);
+  renderer.xr.enabled=true; renderer.xr.setReferenceSpaceType("local"); document.body.appendChild(renderer.domElement);
+  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.01,200);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x444444,1));
+  const mira=new THREE.Mesh(new THREE.RingGeometry(0.05,0.07,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xf2b628}));
+  mira.matrixAutoUpdate=false; mira.visible=false; scene.add(mira);
+  const linha=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff2d2d})); linha.frustumCulled=false; scene.add(linha);
+  trena={session,renderer,scene,camera,mira,linha,pts:[],bolas:[],miraPos:new THREE.Vector3(),total:0};
+  await renderer.xr.setSession(session);
+  const viewer=await session.requestReferenceSpace("viewer");
+  const fonte=await session.requestHitTestSource({space:viewer});
+  ov.addEventListener("beforexrselect",e=>e.preventDefault());
+  session.addEventListener("end",()=>{ fecharTrena(); });
+  renderer.setAnimationLoop((t,frame)=>{
+    if(!frame||!trena) return;
+    const ref=renderer.xr.getReferenceSpace(); const hits=frame.getHitTestResults(fonte);
+    if(hits.length){ const pose=hits[0].getPose(ref); mira.visible=true; mira.matrix.fromArray(pose.transform.matrix); trena.miraPos.setFromMatrixPosition(mira.matrix); }
+    else mira.visible=false;
+    trenaAtualizar(); renderer.render(scene,camera);
+  });
+}
+function fecharTrena(){
+  const T=trena; if(!T) return; trena=null;
+  try{ T.renderer.setAnimationLoop(null); }catch(e){}
+  try{ T.renderer.domElement.remove(); T.renderer.dispose(); }catch(e){}
+  try{ T.session.end(); }catch(e){}
+  $("trena").hidden=true;
+}
+$("trena-btn").onclick=abrirTrena;
+$("trena-pt").onclick=()=>{ const T=trena; if(!T) return;
+  if(!T.mira.visible){ $("trena-info").textContent="Ainda não achei o chão. Movimente o celular devagar."; return; }
+  const p=T.miraPos.clone(); T.pts.push(p);
+  const b=new THREE.Mesh(new THREE.SphereGeometry(0.03,16,12),new THREE.MeshBasicMaterial({color:0xff2d2d})); b.position.copy(p); T.scene.add(b); T.bolas.push(b);
+  if(navigator.vibrate) try{ navigator.vibrate(30); }catch(e){}
+  trenaAtualizar(); };
+$("trena-desf").onclick=()=>{ const T=trena; if(!T||!T.pts.length) return; T.pts.pop(); const b=T.bolas.pop(); T.scene.remove(b); trenaAtualizar(); };
+$("trena-limp").onclick=()=>{ const T=trena; if(!T) return; T.pts=[]; T.bolas.forEach(b=>T.scene.remove(b)); T.bolas=[]; trenaAtualizar(); };
+$("trena-sair").onclick=()=>fecharTrena();
+$("trena-fim").onclick=()=>{ const T=trena; if(!T) return;
+  if(T.pts.length<2){ $("trena-info").textContent="Marque pelo menos 2 pontos: no gerador e no quadro."; return; }
+  const m=T.total; fecharTrena(); porMetros(m); toast("Medida: "+fmt(m)+". Ajuste com −1 / +1 se precisar."); };
 
 $("reset").onclick=()=>{ $("confirm").hidden=false; $("reset").hidden=true; };
 $("no").onclick=()=>{ $("confirm").hidden=true; $("reset").hidden=false; };
