@@ -274,9 +274,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 
 <script>
 const LISTAS = {
-  bt: ["Folha da viabilidade","Local do quadro","Dentro do quadro – ponto de conexão dos cabos","Indicação REDE e CARGA no quadro","Tensão entre fases","Tensão fase-neutro","Corrente fase R","Corrente fase S","Corrente fase T","Identificação das fases R, S, T e neutro","Local de instalação do gerador","Número do local","Carro em frente ao local"],
+  bt: ["Folha da viabilidade","Local do quadro","Dentro do quadro – ponto de conexão dos cabos","Indicação REDE, CARGA e NEUTRO no quadro","Tensão entre fases","Tensão fase-neutro","Corrente fase R","Corrente fase S","Corrente fase T","Identificação das fases R, S, T e neutro","Local de instalação do gerador","Número do local","Carro em frente ao local"],
   mt: ["Folha da viabilidade","Ponto de conexão do gerador","Aterramento","Local do gerador","Inclinômetro","Número do local","Carro em frente ao local","Medida do local do eletrocentro (m)"],
-  em: ["Local do quadro","Dentro do quadro – ponto de conexão dos cabos","Indicação REDE e CARGA no quadro","Tensão entre fases","Tensão fase-neutro","Corrente fase R","Corrente fase S","Corrente fase T","Medição em cima da NH","Medição embaixo da NH","Identificação das fases R, S, T e neutro (se possível)","Local de instalação do gerador","Número do local","Carro em frente ao local"]
+  em: ["Local do quadro","Dentro do quadro – ponto de conexão dos cabos","Indicação REDE, CARGA e NEUTRO no quadro","Tensão entre fases","Tensão fase-neutro","Corrente fase R","Corrente fase S","Corrente fase T","Medição em cima da NH","Medição embaixo da NH","Identificação das fases R, S, T e neutro (se possível)","Local de instalação do gerador","Número do local","Carro em frente ao local"]
 };
 const NOMES = {bt:"B.T", mt:"M.T", em:"B.T EMERGENCIAL"};
 const CAMPOS = ["f-kva","f-end","f-princ","f-resp","f-resp-tel","f-viab","f-viab-tel","f-obs","f-metr","f-metr-det","f-paraf","f-cabos","f-passa","f-motivo"];
@@ -632,7 +632,7 @@ const painelAntigo=async ()=>{
   enviarOuBaixar(arquivos,"Painel salvo em Downloads ("+paginas+" imagens). Resumo copiado.");
 };
 /* ---------- editor de marcação: setas e etiquetas soltas, como no WhatsApp ---------- */
-const ETIQUETAS=["PONTO DE CONEXÃO","ATERRAMENTO","NEUTRO","FASE R","FASE S","FASE T","DISJUNTOR","QUADRO","LOCAL DO GERADOR","NH","ELETROCENTRO"];
+const ETIQUETAS=["PONTO DE CONEXÃO","REDE","CARGA","NEUTRO","ATERRAMENTO","FASE R","FASE S","FASE T","DISJUNTOR","QUADRO","LOCAL DO GERADOR","NH","ELETROCENTRO"];
 const SETAS=[{id:"reta",nome:"Seta fina"},{id:"grossa",nome:"Seta grossa"},{id:"curva",nome:"Seta curva"},{id:"circulo",nome:"Círculo"}];
 const CORES=["#ff2d2d","#ffd60a","#2ee59d","#ffffff"];
 function etiquetaPadrao(nome){
