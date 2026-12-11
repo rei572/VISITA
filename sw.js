@@ -1,4 +1,4 @@
-const VERSAO = "visita-v28";
+const VERSAO = "visita-v29";
 const APP = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
