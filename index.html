@@ -158,6 +158,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .cor-lin b{font-family:var(--display);font-size:1.05rem;color:var(--muted)}
 .cor-lin input{font:inherit;font-size:1.05rem;font-weight:700;text-align:center;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 2px;width:100%;min-width:0}
 .cor-cab{font-size:.75rem;font-weight:700;color:var(--muted);text-align:center}
+.obst{display:flex;flex-wrap:wrap;gap:8px}
+.obst button{font:inherit;font-weight:600;font-size:.95rem;padding:10px 12px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.obst button[aria-pressed="true"]{border-color:var(--miss);background:var(--miss-bg);color:var(--miss)}
+.pend{border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.pend.ok{background:var(--ok-bg);color:var(--ok);font-weight:700}
+.pend.falta{background:var(--miss-bg);color:var(--miss)}
+.pend b{font-weight:700}
+.pend button{font:inherit;text-align:left;background:transparent;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);color:inherit;padding:8px 0;cursor:pointer;font-weight:600}
+.ger{border-radius:10px;padding:10px 12px;font-weight:600;display:flex;flex-direction:column;gap:3px}
+.ger.ok{background:var(--ok-bg);color:var(--ok)} .ger.at{background:#fff4d6;color:#8a5a00} .ger.ruim{background:var(--miss-bg);color:var(--miss)}
 .cor-tot{font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 
@@ -169,7 +179,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h10</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -227,6 +237,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
       <label>🧱 Passa-cabos<input id="f-passa" type="text" inputmode="numeric" placeholder="Qtd."></label>
     </div>
     <div class="metr-box" id="box-cor" style="grid-column:1/-1"></div>
+    <div class="metr-box" style="grid-column:1/-1"><label>🚧 Obstáculos no local</label><div class="obst" id="obst"></div></div>
     <label style="grid-column:1/-1">ℹ️ Observações<textarea id="f-obs" rows="4" placeholder="Ex.: Padrão do cliente irregular"></textarea></label>
     <div class="viab" role="group" aria-label="Viabilidade" style="grid-column:1/-1">
       <span>Viabilidade</span>
@@ -240,6 +251,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
   <div class="actions">
     <button class="btn primary" id="fotos">📷 Enviar fotos em HD no WhatsApp</button>
     <div id="partes" class="actions" hidden></div>
+    <div class="pend" id="pend"></div>
     <button class="btn" id="copy">Enviar relatório no WhatsApp</button>
     <div class="toast" id="toast" aria-live="polite"></div>
     <textarea id="fallback" hidden readonly style="width:100%;min-height:160px;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)"></textarea>
@@ -290,7 +302,8 @@ const LISTAS = {
 const NOMES = {bt:"B.T", mt:"M.T", em:"B.T EMERGENCIAL"};
 const CAMPOS = ["f-kva","f-end","f-princ","f-resp","f-resp-tel","f-viab","f-viab-tel","f-obs","f-metr","f-metr-det","f-paraf","f-cabos","f-passa","f-motivo"];
 let tipo = "bt";
-let cor = {q:1, ent:[1,1,1,1], v:{}};   // correntes medidas por quadro/entrada
+let cor = {q:1, ent:[1,1,1,1], v:{}, vt:"220"};
+let obst = [];   // correntes medidas por quadro/entrada
 function nEnt(){ let n=0; for(let q=1;q<=cor.q;q++) n+=(cor.ent[q-1]||1); return n; }
 function itens(){
   const L=LISTAS[tipo], out=[], multi=(tipo==="bt"||tipo==="em")&&nEnt()>1; let pos=false;
@@ -335,7 +348,7 @@ function carregarTudo(){
       if(!db) return res();
       const st=db.transaction("kv").objectStore("kv"); const req=st.openCursor();
       const migrar=[];
-      req.onsuccess=()=>{ const c=req.result; if(!c){ migrar.forEach(k=>salvar("foto:"+k,blobs[k])); return res(); } if(c){ if(c.key.startsWith("foto:")){ const k=c.key.slice(5); if(setFoto(k,c.value)) migrar.push(k); recuperadas++; } else if(c.key==="inicio") inicio=c.value||0; else if(c.key.startsWith("orig:")) origs[c.key.slice(5)]=c.value; else if(c.key.startsWith("marcas:")) marcas[c.key.slice(7)]=c.value||[]; else if(c.key==="tipo") tipo=c.value; else if(c.key==="correntes"){ const v=c.value||{}; if(v.q) cor.q=v.q; if(Array.isArray(v.ent)) cor.ent=v.ent; if(v.v) cor.v=v.v; if(Object.keys(cor.v).length) camposRecuperados++; } else if(c.key==="viab") viab=c.value||""; else if(c.key==="desm") desm=c.value||""; else if(c.key.startsWith("campo:")){const el=$(c.key.slice(6)); if(el){ el.value=c.value; if(c.value) camposRecuperados++; }} c.continue(); } };
+      req.onsuccess=()=>{ const c=req.result; if(!c){ migrar.forEach(k=>salvar("foto:"+k,blobs[k])); return res(); } if(c){ if(c.key.startsWith("foto:")){ const k=c.key.slice(5); if(setFoto(k,c.value)) migrar.push(k); recuperadas++; } else if(c.key==="inicio") inicio=c.value||0; else if(c.key.startsWith("orig:")) origs[c.key.slice(5)]=c.value; else if(c.key.startsWith("marcas:")) marcas[c.key.slice(7)]=c.value||[]; else if(c.key==="tipo") tipo=c.value; else if(c.key==="correntes"){ const v=c.value||{}; if(v.q) cor.q=v.q; if(Array.isArray(v.ent)) cor.ent=v.ent; if(v.v) cor.v=v.v; if(v.vt) cor.vt=v.vt; if(Object.keys(cor.v).length) camposRecuperados++; } else if(c.key==="obst") obst=Array.isArray(c.value)?c.value:[]; else if(c.key==="viab") viab=c.value||""; else if(c.key==="desm") desm=c.value||""; else if(c.key.startsWith("campo:")){const el=$(c.key.slice(6)); if(el){ el.value=c.value; if(c.value) camposRecuperados++; }} c.continue(); } };
       req.onerror=()=>res();
     }catch(e){ res(); }
   });
@@ -368,12 +381,12 @@ function render(){
   $("box-metr").hidden = !(tipo==="bt"||tipo==="em");
   $("box-motivo").hidden = viab!=="nao";
   $("d-sim").setAttribute("aria-pressed",desm==="sim"); $("d-nao").setAttribute("aria-pressed",desm==="nao");
-  renderCor();
+  renderCor(); renderObst();
   const lista = itens(), grid=$("grid"); grid.innerHTML="";
   let feitas=0;
   lista.forEach((it,i)=>{
     const nome=it.n, k=it.k, f=fotos[k]; if(f) feitas++;
-    const slot=document.createElement("div"); slot.className="slot"+(f?" filled":"");
+    const slot=document.createElement("div"); slot.className="slot"+(f?" filled":""); slot.id="slot-"+k;
     const pic=document.createElement("div"); pic.className="pic";
     if(f){ const im=document.createElement("img"); im.src=f; im.alt=nome; pic.appendChild(im);
       const mb=document.createElement("button"); mb.type="button"; mb.className="marcar"; mb.textContent="✏️ MARCAR"; mb.setAttribute("aria-label","Marcar foto: "+nome);
@@ -486,7 +499,7 @@ let desm="";
 function setDesm(v){ desm=v; $("d-sim").setAttribute("aria-pressed",v==="sim"); $("d-nao").setAttribute("aria-pressed",v==="nao"); salvar("desm",v); atualizarPreview(); }
 $("d-sim").onclick=()=>setDesm(desm==="sim"?"":"sim");
 $("d-nao").onclick=()=>setDesm(desm==="nao"?"":"nao");
-function atualizarPreview(){ $("preview").textContent=resumo(); }
+function atualizarPreview(){ $("preview").textContent=resumo(); renderPend(); corTotal(); }
 
 const TEC_TEL="11918903125";
 /* Telefone: (11) 91234-5678 e, embaixo, só números para digitar no app */
@@ -503,7 +516,7 @@ function fone(v){
 const FASES=["R","S","T","N"];
 function corNum(v){ const x=parseFloat(String(v==null?"":v).replace(",",".").replace(/[^\d.]/g,"")); return isNaN(x)?null:x; }
 function corFmt(x){ return (Math.round(x*10)/10).toLocaleString("pt-BR"); }
-function corSalvar(){ salvar("correntes",{q:cor.q,ent:cor.ent,v:cor.v}); marcarInicio(); }
+function corSalvar(){ salvar("correntes",{q:cor.q,ent:cor.ent,v:cor.v,vt:cor.vt}); marcarInicio(); }
 function corSomas(){
   const lin=[], tot={R:0,S:0,T:0,N:0}, tem={};
   for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++){
@@ -512,7 +525,7 @@ function corSomas(){
     if(parts.length) lin.push({rot:"Q"+q+"·E"+e, t:parts.join(" | ")});
   }
   const total=FASES.filter(f=>tem[f]).map(f=>f+" "+corFmt(tot[f])).join(" | ");
-  return {lin,total};
+  return {lin,total,tot,tem};
 }
 function txtCor(){
   const {lin,total}=corSomas(); if(!lin.length) return "";
@@ -521,26 +534,79 @@ function txtCor(){
   lin.forEach(l=>t+="├ "+l.rot+": "+l.t+" A\n");
   return t+"└ TOTAL: "+total+" A\n";
 }
+function txtGer(){ const a=analiseGer(); if(!a||!a.kva) return "";
+  return "📊 Maior fase: "+corFmt(a.Imax)+" A = "+Math.round(a.pct)+"% do gerador ("+a.kva+" kVA, "+a.V+" V)"+(a.pct>100?" 🔴":a.pct>80?" 🟡":" 🟢")+"\n🧵 Cabos 120 mm²: "+a.cabG+" por fase"+(a.N>0?" + "+Math.ceil(a.cabG/2)+" neutro":"")+" (nominal do gerador)\n"; }
+function analiseGer(){
+  const {tot,tem}=corSomas(), kva=+$("f-kva").value||0, V=+cor.vt||220;
+  if(!(tem.R||tem.S||tem.T)) return null;
+  const Imax=Math.max(tem.R?tot.R:0,tem.S?tot.S:0,tem.T?tot.T:0), cabC=Math.max(1,Math.ceil(Imax/322-1e-9));
+  if(!kva) return {Imax,cabC,kva:0,N:tem.N?tot.N:0};
+  const In=kva*1000/(Math.sqrt(3)*V), pct=Imax/In*100, cabG=Math.max(1,Math.ceil(In/322-1e-9));
+  const gMin=Math.ceil(Math.sqrt(3)*V*Imax/1000/0.8);
+  return {Imax,cabC,kva,In,pct,cabG,gMin,V,N:tem.N?tot.N:0};
+}
 function corTotal(){ const el=$("c-tot"); if(!el) return; const {total}=corSomas();
-  el.hidden=nEnt()<2||!total; el.textContent="Total por fase: "+total+" A"; }
+  el.hidden=nEnt()<2||!total; el.textContent="Total por fase: "+total+" A";
+  const g=$("c-ger"), a=analiseGer(); if(!g) return;
+  if(!a){ g.hidden=true; return; } g.hidden=false;
+  let cls,l1;
+  if(!a.kva){ cls="at"; l1="Escolha o gerador (kVA) para conferir a carga."; }
+  else if(a.pct>100){ cls="ruim"; l1="🔴 Maior fase "+corFmt(a.Imax)+" A passa da nominal do gerador de "+a.kva+" kVA ("+corFmt(a.In)+" A em "+a.V+" V). Precisa de pelo menos "+a.gMin+" kVA."; }
+  else if(a.pct>80){ cls="at"; l1="🟡 Maior fase "+corFmt(a.Imax)+" A = "+Math.round(a.pct)+"% do gerador de "+a.kva+" kVA. Pouca folga: o ideal é até 80% ("+a.gMin+" kVA ou mais)."; }
+  else { cls="ok"; l1="🟢 Maior fase "+corFmt(a.Imax)+" A = "+Math.round(a.pct)+"% do gerador de "+a.kva+" kVA ("+corFmt(a.In)+" A em "+a.V+" V)."; }
+  let h="<span></span><span>Cabos 120 mm² pela carga: "+a.cabC+" por fase"+(a.kva?" · pela nominal do gerador: "+a.cabG+" por fase":"")+"</span>";
+  if(a.N>0) h+="<span>Neutro: "+Math.ceil((a.kva?a.cabG:a.cabC)/2)+" cabo(s) (1 a cada 2 por fase)</span>";
+  g.className="ger "+cls; g.innerHTML=h; g.firstChild.textContent=l1; }
 function opcoes(n,sel){ let h=""; for(let i=1;i<=n;i++) h+='<option value="'+i+'"'+(i===sel?" selected":"")+">"+i+"</option>"; return h; }
 function renderCor(){
   const box=$("box-cor"); box.hidden=!(tipo==="bt"||tipo==="em"); if(box.hidden) return;
-  let h='<label>⚡ Correntes medidas (A)</label><div class="cor-q">Quadros <select id="c-q" aria-label="Quantos quadros">'+opcoes(4,cor.q)+'</select></div>';
+  let h='<label>⚡ Correntes medidas (A)</label><div class="cor-q">Tensão entre fases <select id="c-vt" aria-label="Tensão entre fases">'+["220","380","440"].map(v=>'<option value="'+v+'"'+(v===cor.vt?" selected":"")+">"+v+" V</option>").join("")+'</select></div><div class="cor-q">Quadros <select id="c-q" aria-label="Quantos quadros">'+opcoes(4,cor.q)+'</select></div>';
   for(let q=1;q<=cor.q;q++) h+='<div class="cor-q">Quadro '+q+' · entradas <select data-qe="'+q+'" aria-label="Entradas do quadro '+q+'">'+opcoes(4,cor.ent[q-1]||1)+'</select></div>';
   h+='<div class="cor-lin"><span></span>'+FASES.map(f=>'<span class="cor-cab">'+f+(f==="N"?" (se tiver)":"")+'</span>').join("")+'</div>';
   for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++){
     const id=q+"-"+e, v=cor.v[id]||{};
     h+='<div class="cor-lin"><b>Q'+q+'·E'+e+'</b>'+FASES.map(f=>'<input inputmode="decimal" data-ce="'+id+'" data-f="'+f+'" aria-label="Quadro '+q+' entrada '+e+' fase '+f+'" value="'+String(v[f]||"").replace(/"/g,"")+'">').join("")+'</div>';
   }
-  h+='<div class="cor-tot" id="c-tot" hidden></div><p class="note">Mais de uma entrada: as fotos de corrente viram 1 foto por entrada (alicate em qualquer fase). Os valores vão digitados no relatório.</p>';
+  h+='<div class="cor-tot" id="c-tot" hidden></div><div class="ger" id="c-ger" hidden></div><p class="note">Mais de uma entrada: as fotos de corrente viram 1 foto por entrada (alicate em qualquer fase). Os valores vão digitados no relatório.</p>';
   box.innerHTML=h; corTotal();
 }
+$("f-kva").addEventListener("change",()=>{ salvar("campo:f-kva",$("f-kva").value); atualizarPreview(); });
 $("box-cor").addEventListener("change",e=>{ const el=e.target;
-  if(el.id==="c-q"){ cor.q=+el.value; corSalvar(); render(); }
+  if(el.id==="c-vt"){ cor.vt=el.value; corSalvar(); corTotal(); atualizarPreview(); }
+  else if(el.id==="c-q"){ cor.q=+el.value; corSalvar(); render(); }
   else if(el.dataset.qe){ cor.ent[+el.dataset.qe-1]=+el.value; corSalvar(); render(); } });
 $("box-cor").addEventListener("input",e=>{ const el=e.target; if(!el.dataset.ce) return;
   (cor.v[el.dataset.ce]=cor.v[el.dataset.ce]||{})[el.dataset.f]=el.value; corSalvar(); corTotal(); atualizarPreview(); });
+/* ---------- obstáculos ---------- */
+const OBST=["Escada","Travessia de rua","Via movimentada","Calçada estreita","Acesso restrito ao quadro","Quadro longe","Sem espaço p/ gerador","Precisa passa-cabos"];
+function renderObst(){ const b=$("obst"); b.innerHTML="";
+  OBST.forEach(o=>{ const x=document.createElement("button"); x.type="button"; x.textContent=o; x.setAttribute("aria-pressed",obst.includes(o));
+    x.onclick=()=>{ obst=obst.includes(o)?obst.filter(y=>y!==o):[...obst,o]; salvar("obst",obst); marcarInicio(); renderObst(); atualizarPreview(); }; b.appendChild(x); }); }
+/* ---------- pendências antes de enviar ---------- */
+function pendencias(){
+  const P=[], vazio=id=>!$(id).value.trim();
+  itens().forEach(it=>{ if(!fotos[it.k]) P.push(["📷 "+it.n,"slot-"+it.k]); });
+  if(vazio("f-kva")) P.push(["🔋 Gerador (kVA)","f-kva"]);
+  if(vazio("f-end")) P.push(["📍 Endereço","f-end"]);
+  if(vazio("f-resp")) P.push(["👤 Responsável local","f-resp"]);
+  if(vazio("f-resp-tel")) P.push(["📞 Telefone do responsável","f-resp-tel"]);
+  if(tipo==="bt"||tipo==="em"){
+    if(vazio("f-metr")) P.push(["📏 Metragem de cabos","f-metr"]);
+    for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++){ const v=cor.v[q+"-"+e]||{};
+      const f=["R","S","T"].filter(x=>corNum(v[x])==null); if(f.length) P.push(["⚡ Corrente Q"+q+"·E"+e+": falta "+f.join(", "),"box-cor"]); }
+    const a=analiseGer(); if(a&&a.kva&&a.pct>100) P.push(["🔴 Gerador pequeno para a carga ("+Math.round(a.pct)+"%)","box-cor"]);
+  }
+  if(tipo==="mt"&&!desm) P.push(["⚠️ Eletrocentro desmembrado? (SIM/NÃO)","box-desm"]);
+  if(!viab) P.push(["✅ Viabilidade SIM/NÃO","v-sim"]);
+  else if(viab==="nao"&&vazio("f-motivo")) P.push(["📝 Motivo da inviabilidade","f-motivo"]);
+  return P;
+}
+function renderPend(){ const b=$("pend"); if(!b) return; const P=pendencias();
+  if(!P.length){ b.className="pend ok"; b.textContent="✅ Nada pendente. Pode enviar."; return; }
+  b.className="pend falta"; b.innerHTML='<b>Falta '+P.length+(P.length===1?" item":" itens")+' (toque para ir):</b>';
+  P.forEach(([t,id])=>{ const x=document.createElement("button"); x.type="button"; x.textContent=t;
+    x.onclick=()=>{ const el=$(id); if(!el) return; el.scrollIntoView({behavior:"smooth",block:"center"}); if(el.focus&&/INPUT|SELECT|TEXTAREA/.test(el.tagName)) setTimeout(()=>el.focus(),400); };
+    b.appendChild(x); }); }
 function resumo(){
   const end=$("f-end").value.trim(), resp=$("f-resp").value.trim(), vz=$("f-viab").value.trim(), obs=$("f-obs").value.trim();
   let t="⚡ VISITA TÉCNICA "+NOMES[tipo]+" ⚡\n━━━━━━━━━━━━\n📅 "+dataVisita()+"\n";
@@ -563,8 +629,9 @@ function resumo(){
     if(pa) t+="🔩 Parafusos p/ emenda: "+pa+"\n";
     if(ca) t+="🔌 Cabos adicionais: "+ca+"\n";
     if(ps) t+="🧱 Passa-cabos: "+ps+"\n";
-    t+=txtCor();
+    t+=txtCor(); t+=txtGer();
   }
+  if(obst.length) t+="🚧 Obstáculos: "+obst.join(", ")+"\n";
   if(obs) t+="ℹ️ "+obs+"\n";
   t+="\n👷 Técnico: Reinaldo\n"+fone(TEC_TEL);
   if(viab==="sim") t+="✅ VIABILIDADE: SIM";
@@ -920,7 +987,7 @@ $("reset").onclick=()=>{ $("confirm").hidden=false; $("reset").hidden=true; };
 $("no").onclick=()=>{ $("confirm").hidden=true; $("reset").hidden=false; };
 $("yes").onclick=()=>{
   Object.keys(fotos).forEach(k=>{ salvar("foto:"+k,null); tirarFoto(k); }); inicio=0; salvar("inicio",null); $("recup").hidden=true;
-  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); cor={q:1,ent:[1,1,1,1],v:{}}; salvar("correntes",null); setViab(""); setDesm(""); $("metr-det").textContent="";
+  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); cor={q:1,ent:[1,1,1,1],v:{},vt:"220"}; salvar("correntes",null); obst=[]; salvar("obst",null); renderObst(); setViab(""); setDesm(""); $("metr-det").textContent="";
   $("confirm").hidden=true; $("reset").hidden=false; $("fallback").hidden=true; render(); toast("Pronto para nova visita.");
 };
 
