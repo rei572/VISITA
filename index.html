@@ -192,7 +192,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h20</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h25</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -322,7 +322,7 @@ function itens(){
   const L=LISTAS[tipo], out=[], multi=(tipo==="bt"||tipo==="em")&&nEnt()>1; let pos=false;
   L.forEach((n,i)=>{
     if(multi && /^Corrente fase [RST]$/.test(n)){
-      if(!pos){ pos=true; for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++) out.push({n:"Corrente quadro "+q+" · entrada "+e,k:tipo+"-c"+q+"-"+e}); }
+      if(!pos){ pos=true; for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++) ["R","S","T"].forEach(f=>out.push({n:"Corrente "+(cor.q>1?"quadro "+q+" · ":"")+"entrada "+e+" – fase "+f,k:tipo+"-c"+q+"-"+e+"-"+f})); }
       return; }
     out.push({n,k:tipo+"-"+i});
   });
@@ -596,7 +596,7 @@ function renderCor(){
     }
     h+='<div class="cor-tot" id="c-qt-'+q+'" hidden></div></div>';
   }
-  h+='<div class="cor-tot" id="c-tot" hidden></div><div class="ger" id="c-ger" hidden></div><p class="note">Mais de uma entrada: as fotos de corrente viram 1 foto por entrada (alicate em qualquer fase). Os valores vão digitados no relatório.</p>';
+  h+='<div class="cor-tot" id="c-tot" hidden></div><div class="ger" id="c-ger" hidden></div><p class="note">As fotos de corrente lá em cima acompanham as entradas: 1 foto de cada fase (R, S, T) em cada entrada. Mudou aqui, muda lá.</p>';
   box.innerHTML=h; corTotal();
 }
 $("f-kva").addEventListener("change",()=>{ salvar("campo:f-kva",$("f-kva").value); atualizarPreview(); });
