@@ -83,6 +83,17 @@ header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
 .num{font-family:var(--display);font-weight:700;font-size:1.1rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .cap b{text-transform:uppercase;font-weight:600;font-size:.92rem;line-height:1.25;min-width:0}
 .del{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:1rem;cursor:pointer}
+.grp{grid-column:1/-1}
+.grp .cap{align-items:center}
+.grp-n{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding:0 8px 10px}
+.mini{position:relative;display:flex;flex-direction:column;border:2px dashed var(--miss);border-radius:10px;overflow:hidden;background:var(--surface)}
+.mini.ok{border:2px solid var(--ok)}
+.mini img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:pointer}
+.mini-vazio{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--miss-bg);color:var(--miss);font-family:var(--display);font-size:2rem}
+.mini-lb{font-size:.75rem;font-weight:700;text-align:center;padding:4px 2px;text-transform:uppercase}
+.mini .fontes{margin-top:0}
+.mini .fonte{padding:9px 2px;font-size:1.1rem}
 .ok-badge{position:absolute;top:6px;left:6px;background:var(--ok);color:#fff;border-radius:6px;padding:2px 7px;font-size:.72rem;font-weight:700;letter-spacing:.06em}
 .actions{display:flex;flex-direction:column;gap:10px}
 .btn{font:inherit;font-weight:600;font-size:1rem;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
@@ -197,7 +208,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h20</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h30</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -401,9 +412,37 @@ function render(){
   $("d-sim").setAttribute("aria-pressed",desm==="sim"); $("d-nao").setAttribute("aria-pressed",desm==="nao");
   renderCor(); renderObst();
   const lista = itens(), grid=$("grid"); grid.innerHTML="";
-  let feitas=0;
+  let feitas=0, num=0; const grupos={};
+  function fontesDe(k,nome,curto){ const fontes=document.createElement("div"); fontes.className="fontes";
+    [["cam",curto?"📷":"📷 Câmera",true],["gal",curto?"🖼":"🖼 Galeria",false]].forEach(([id,txt,cam])=>{
+      const lb=document.createElement("label"); lb.className="fonte"; lb.textContent=txt;
+      const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.className="vh";
+      if(cam) inp.setAttribute("capture","environment");
+      inp.id=id+"-"+k; inp.setAttribute("aria-label",(cam?"Câmera":"Galeria")+": "+nome);
+      inp.addEventListener("change",()=>{ alvo=k; receber(inp.files&&inp.files[0], cam); inp.value=""; });
+      lb.appendChild(inp); fontes.appendChild(lb); });
+    return fontes; }
   lista.forEach((it,i)=>{
     const nome=it.n, k=it.k, f=fotos[k]; if(f) feitas++;
+    const m=/-c(\d+)-(\d+)-([RST])$/.exec(k);
+    if(m){ /* várias fotos da mesma fase num quadro só */
+      let g=grupos[m[3]];
+      if(!g){ num++; const el=document.createElement("div"); el.className="slot grp"; el.id="grp-"+m[3];
+        el.innerHTML='<div class="cap"><span class="num">'+String(num).padStart(2,"0")+'</span><b>Corrente fase '+m[3]+'</b><span class="grp-n"></span></div><div class="minis"></div>';
+        grid.appendChild(el); g=grupos[m[3]]={el,tot:0,ok:0}; }
+      g.tot++; if(f) g.ok++;
+      const c=document.createElement("div"); c.className="mini"+(f?" ok":""); c.id="slot-"+k;
+      const rot=(cor.q>1?"Quadro "+m[1]+" · ":"")+"Entrada "+m[2];
+      if(f){ const im=document.createElement("img"); im.src=f; im.alt=nome; im.title="Toque para marcar"; im.onclick=()=>abrirEditor(k,nome); c.appendChild(im);
+        const d=document.createElement("button"); d.className="del"; d.type="button"; d.textContent="✕"; d.setAttribute("aria-label","Remover foto: "+nome);
+        d.onclick=()=>{ tirarFoto(k); salvar("foto:"+k,null); render(); }; c.appendChild(d); }
+      else { const v=document.createElement("div"); v.className="mini-vazio"; v.textContent="+"; c.appendChild(v); }
+      const lb=document.createElement("div"); lb.className="mini-lb"; lb.textContent=rot; c.appendChild(lb);
+      c.appendChild(fontesDe(k,nome,true));
+      g.el.querySelector(".minis").appendChild(c);
+      g.el.classList.toggle("filled",g.ok===g.tot); g.el.querySelector(".grp-n").textContent=g.ok+"/"+g.tot;
+      return; }
+    num++;
     const slot=document.createElement("div"); slot.className="slot"+(f?" filled":""); slot.id="slot-"+k;
     const pic=document.createElement("div"); pic.className="pic";
     if(f){ const im=document.createElement("img"); im.src=f; im.alt=nome; pic.appendChild(im);
@@ -411,22 +450,14 @@ function render(){
       mb.onclick=()=>abrirEditor(k,nome); pic.appendChild(mb); }
     else pic.innerHTML='<span class="plus">+</span><span class="tag">Falta foto</span>';
     slot.appendChild(pic);
-    const fontes=document.createElement("div"); fontes.className="fontes";
-    [["cam","📷 Câmera",true],["gal","🖼 Galeria",false]].forEach(([id,txt,cam])=>{
-      const lb=document.createElement("label"); lb.className="fonte"; lb.textContent=txt;
-      const inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.className="vh";
-      if(cam) inp.setAttribute("capture","environment");
-      inp.id=id+"-"+k; inp.setAttribute("aria-label",txt.slice(2)+": "+nome);
-      inp.addEventListener("change",()=>{ alvo=k; receber(inp.files&&inp.files[0], cam); inp.value=""; });
-      lb.appendChild(inp); fontes.appendChild(lb);
-    });
+    const fontes=fontesDe(k,nome,false);
     if(f){
       const ok=document.createElement("span"); ok.className="ok-badge"; ok.textContent="OK"; slot.appendChild(ok);
       const d=document.createElement("button"); d.className="del"; d.type="button"; d.textContent="✕"; d.setAttribute("aria-label","Remover foto: "+nome);
       d.onclick=()=>{ tirarFoto(k); salvar("foto:"+k,null); render(); }; slot.appendChild(d);
     }
     const cap=document.createElement("div"); cap.className="cap";
-    cap.innerHTML='<span class="num">'+String(i+1).padStart(2,"0")+'</span><b></b>'; cap.querySelector("b").textContent=nome;
+    cap.innerHTML='<span class="num">'+String(num).padStart(2,"0")+'</span><b></b>'; cap.querySelector("b").textContent=nome;
     slot.appendChild(cap); slot.appendChild(fontes); grid.appendChild(slot);
   });
   const total=lista.length, st=$("status");
@@ -595,7 +626,7 @@ function renderCor(){
     }
     h+='<div class="cor-tot" id="c-qt-'+q+'" hidden></div></div>';
   }
-  h+='<div class="cor-tot" id="c-tot" hidden></div><div class="ger" id="c-ger" hidden></div><p class="note">As fotos de corrente lá em cima acompanham as entradas: 1 foto de cada fase (R, S, T) em cada entrada. Mudou aqui, muda lá.</p>';
+  h+='<div class="cor-tot" id="c-tot" hidden></div><div class="ger" id="c-ger" hidden></div><p class="note">Lá em cima, cada fase (R, S, T) ganha um quadrinho de foto para cada entrada. Mudou aqui, muda lá.</p>';
   box.innerHTML=h; corTotal();
 }
 $("f-kva").addEventListener("change",()=>{ salvar("campo:f-kva",$("f-kva").value); atualizarPreview(); });
