@@ -208,7 +208,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h45</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h50</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -280,7 +280,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
   <div class="actions">
     <button class="btn primary" id="fotos">📷 Enviar fotos em HD no WhatsApp</button>
     <div id="partes" class="actions" hidden></div>
-    <div class="pend" id="pend"></div>
     <button class="btn" id="copy">Enviar relatório no WhatsApp</button>
     <div class="toast" id="toast" aria-live="polite"></div>
     <textarea id="fallback" hidden readonly style="width:100%;min-height:160px;font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)"></textarea>
@@ -680,7 +679,7 @@ function pendencias(){
   else if(viab==="nao"&&vazio("f-motivo")) P.push(["📝 Motivo da inviabilidade","f-motivo"]);
   return P;
 }
-function renderPend(){ const b=$("pend"); if(!b) return; const P=pendencias();
+function renderPend(){ return; const b=$("pend"); if(!b) return; const P=pendencias();
   if(!P.length){ b.className="pend ok"; b.textContent="✅ Nada pendente. Pode enviar."; return; }
   b.className="pend falta"; b.innerHTML='<b>Falta '+P.length+(P.length===1?" item":" itens")+' (toque para ir):</b>';
   P.forEach(([t,id])=>{ const x=document.createElement("button"); x.type="button"; x.textContent=t;
