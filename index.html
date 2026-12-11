@@ -197,7 +197,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h15</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h20</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -609,22 +609,31 @@ $("box-cor").addEventListener("input",e=>{ const el=e.target; if(!el.dataset.ce)
 const OBST=["Escada","Travessia de rua","Via movimentada","Calçada estreita","Acesso restrito ao quadro","Quadro longe","Sem espaço p/ gerador","Precisa passa-cabos"];
 let obstExtra=[]; try{ obstExtra=JSON.parse(localStorage.getItem("obst-extras")||"[]"); }catch(e){}
 function salvarExtra(){ try{ localStorage.setItem("obst-extras",JSON.stringify(obstExtra)); }catch(e){} }
+let obstOcultos=[]; try{ obstOcultos=JSON.parse(localStorage.getItem("obst-ocultos")||"[]"); }catch(e){}
+function salvarOcultos(){ try{ localStorage.setItem("obst-ocultos",JSON.stringify(obstOcultos)); }catch(e){} }
+function listaObst(){ return [...OBST.filter(o=>!obstOcultos.includes(o)),...obstExtra.filter(o=>!OBST.includes(o))]; }
 function renderObst(){ const b=$("obst"); b.innerHTML="";
-  [...OBST,...obstExtra.filter(o=>!OBST.includes(o))].forEach(o=>{ const x=document.createElement("button"); x.type="button"; x.textContent=o; x.setAttribute("aria-pressed",obst.includes(o));
+  listaObst().forEach(o=>{
+    const par=document.createElement("span"); par.className="obst-par"; b.appendChild(par);
+    const x=document.createElement("button"); x.type="button"; x.textContent=o; x.setAttribute("aria-pressed",obst.includes(o));
     x.onclick=()=>{ obst=obst.includes(o)?obst.filter(y=>y!==o):[...obst,o]; salvar("obst",obst); marcarInicio(); renderObst(); atualizarPreview(); };
-    let alvoObst=b; if(obstExtra.includes(o)&&!OBST.includes(o)){ alvoObst=document.createElement("span"); alvoObst.className="obst-par"; b.appendChild(alvoObst); }
-    alvoObst.appendChild(x);
-    if(obstExtra.includes(o)&&!OBST.includes(o)){ const r=document.createElement("button"); r.type="button"; r.className="obst-rm"; r.textContent="✕"; r.setAttribute("aria-label","Tirar "+o+" da lista");
-      r.onclick=()=>{ obstExtra=obstExtra.filter(y=>y!==o); salvarExtra(); obst=obst.filter(y=>y!==o); salvar("obst",obst); renderObst(); atualizarPreview(); }; alvoObst.appendChild(r); } });
+    const r=document.createElement("button"); r.type="button"; r.className="obst-rm"; r.textContent="✕"; r.setAttribute("aria-label","Remover "+o+" da lista");
+    r.onclick=()=>{ if(OBST.includes(o)){ if(!obstOcultos.includes(o)) obstOcultos.push(o); salvarOcultos(); } else { obstExtra=obstExtra.filter(y=>y!==o); salvarExtra(); }
+      obst=obst.filter(y=>y!==o); salvar("obst",obst); renderObst(); atualizarPreview(); };
+    par.appendChild(x); par.appendChild(r); });
   const add=document.createElement("button"); add.type="button"; add.className="obst-add"; add.textContent="+ Adicionar obstáculo";
   add.onclick=()=>{ const w=document.createElement("div"); w.className="obst-novo";
     w.innerHTML='<input type="text" maxlength="40" placeholder="Ex.: Portão trancado" enterkeyhint="done"><button type="button">Salvar</button>';
     const inp=w.querySelector("input"), ok=()=>{ const t=inp.value.trim(); if(t){ const n=t.charAt(0).toUpperCase()+t.slice(1);
-      if(!OBST.includes(n)&&!obstExtra.includes(n)){ obstExtra.push(n); salvarExtra(); } if(!obst.includes(n)){ obst.push(n); salvar("obst",obst); marcarInicio(); } }
+      if(OBST.includes(n)){ obstOcultos=obstOcultos.filter(y=>y!==n); salvarOcultos(); }
+      else if(!obstExtra.includes(n)){ obstExtra.push(n); salvarExtra(); }
+      if(!obst.includes(n)){ obst.push(n); salvar("obst",obst); marcarInicio(); } }
       renderObst(); atualizarPreview(); };
     w.querySelector("button").onclick=ok; inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); ok(); } });
     add.replaceWith(w); inp.focus(); };
-  b.appendChild(add); }
+  b.appendChild(add);
+  if(obstOcultos.length){ const v=document.createElement("button"); v.type="button"; v.className="obst-add"; v.textContent="↺ Voltar os removidos ("+obstOcultos.length+")";
+    v.onclick=()=>{ obstOcultos=[]; salvarOcultos(); renderObst(); }; b.appendChild(v); } }
 /* ---------- pendências antes de enviar ---------- */
 function pendencias(){
   const P=[], vazio=id=>!$(id).value.trim();
