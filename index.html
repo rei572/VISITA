@@ -160,6 +160,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .cor-cab{font-size:.75rem;font-weight:700;color:var(--muted);text-align:center}
 .obst{display:flex;flex-wrap:wrap;gap:8px}
 .obst button{font:inherit;font-weight:600;font-size:.95rem;padding:10px 12px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.obst-par{display:inline-flex;align-items:center}
+.obst .obst-add{border-style:dashed;color:var(--muted)}
+.obst .obst-rm{border:0;background:transparent;color:var(--muted);padding:10px 6px;margin-left:-8px}
+.obst-novo{display:flex;gap:8px;flex-basis:100%}
+.obst-novo input{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.obst-novo button{border-radius:8px!important;background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
 .obst button[aria-pressed="true"]{border-color:var(--miss);background:var(--miss-bg);color:var(--miss)}
 .pend{border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .pend.ok{background:var(--ok-bg);color:var(--ok);font-weight:700}
@@ -179,7 +185,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h10</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h05</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -579,9 +585,24 @@ $("box-cor").addEventListener("input",e=>{ const el=e.target; if(!el.dataset.ce)
   (cor.v[el.dataset.ce]=cor.v[el.dataset.ce]||{})[el.dataset.f]=el.value; corSalvar(); corTotal(); atualizarPreview(); });
 /* ---------- obstáculos ---------- */
 const OBST=["Escada","Travessia de rua","Via movimentada","Calçada estreita","Acesso restrito ao quadro","Quadro longe","Sem espaço p/ gerador","Precisa passa-cabos"];
+let obstExtra=[]; try{ obstExtra=JSON.parse(localStorage.getItem("obst-extras")||"[]"); }catch(e){}
+function salvarExtra(){ try{ localStorage.setItem("obst-extras",JSON.stringify(obstExtra)); }catch(e){} }
 function renderObst(){ const b=$("obst"); b.innerHTML="";
-  OBST.forEach(o=>{ const x=document.createElement("button"); x.type="button"; x.textContent=o; x.setAttribute("aria-pressed",obst.includes(o));
-    x.onclick=()=>{ obst=obst.includes(o)?obst.filter(y=>y!==o):[...obst,o]; salvar("obst",obst); marcarInicio(); renderObst(); atualizarPreview(); }; b.appendChild(x); }); }
+  [...OBST,...obstExtra.filter(o=>!OBST.includes(o))].forEach(o=>{ const x=document.createElement("button"); x.type="button"; x.textContent=o; x.setAttribute("aria-pressed",obst.includes(o));
+    x.onclick=()=>{ obst=obst.includes(o)?obst.filter(y=>y!==o):[...obst,o]; salvar("obst",obst); marcarInicio(); renderObst(); atualizarPreview(); };
+    let alvoObst=b; if(obstExtra.includes(o)&&!OBST.includes(o)){ alvoObst=document.createElement("span"); alvoObst.className="obst-par"; b.appendChild(alvoObst); }
+    alvoObst.appendChild(x);
+    if(obstExtra.includes(o)&&!OBST.includes(o)){ const r=document.createElement("button"); r.type="button"; r.className="obst-rm"; r.textContent="✕"; r.setAttribute("aria-label","Tirar "+o+" da lista");
+      r.onclick=()=>{ obstExtra=obstExtra.filter(y=>y!==o); salvarExtra(); obst=obst.filter(y=>y!==o); salvar("obst",obst); renderObst(); atualizarPreview(); }; alvoObst.appendChild(r); } });
+  const add=document.createElement("button"); add.type="button"; add.className="obst-add"; add.textContent="+ Adicionar obstáculo";
+  add.onclick=()=>{ const w=document.createElement("div"); w.className="obst-novo";
+    w.innerHTML='<input type="text" maxlength="40" placeholder="Ex.: Portão trancado" enterkeyhint="done"><button type="button">Salvar</button>';
+    const inp=w.querySelector("input"), ok=()=>{ const t=inp.value.trim(); if(t){ const n=t.charAt(0).toUpperCase()+t.slice(1);
+      if(!OBST.includes(n)&&!obstExtra.includes(n)){ obstExtra.push(n); salvarExtra(); } if(!obst.includes(n)){ obst.push(n); salvar("obst",obst); marcarInicio(); } }
+      renderObst(); atualizarPreview(); };
+    w.querySelector("button").onclick=ok; inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); ok(); } });
+    add.replaceWith(w); inp.focus(); };
+  b.appendChild(add); }
 /* ---------- pendências antes de enviar ---------- */
 function pendencias(){
   const P=[], vazio=id=>!$(id).value.trim();
