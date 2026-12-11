@@ -192,7 +192,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h40</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h45</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -556,8 +556,8 @@ function txtCor(){
 function blocoCor(){ const c=txtCor(); if(!c) return "";
   const L="▬▬▬▬▬▬▬▬▬▬▬▬";
   return "\n"+L+"\n🚨⚡ *CORRENTES MEDIDAS* ⚡🚨\n"+L+"\n"+c+txtGer()+L+"\n"; }
-function txtGer(){ const a=analiseGer(); if(!a||!a.kva) return "";
-  return "📊 Maior fase: "+fA(a.Imax)+" = "+Math.round(a.pct)+"% do gerador ("+a.kva+" kVA, "+a.V+" V)"+(a.pct>100?" 🔴":a.pct>80?" 🟡":" 🟢")+"\n🧵 Cabos 120 mm²: "+a.cabG+" por fase"+" (nominal do gerador)\n"; }
+function txtGer(){ const a=analiseGer(); if(!a) return "";
+  return "\n📊 *MAIOR FASE: "+fA(a.Imax)+"*\n"; }
 function analiseGer(){
   const {tot,tem}=corSomas(), kva=+$("f-kva").value||0, V=220;
   if(!(tem.R||tem.S||tem.T)) return null;
@@ -571,14 +571,7 @@ function corTotal(){ const el=$("c-tot"); if(!el) return; const {total}=corSomas
   const S=corSomas(); S.quadros.forEach(Q=>{ const x=$("c-qt-"+Q.q); if(x){ x.hidden=!Q.total; x.textContent="Total do quadro "+Q.q+": "+Q.total; } });
   el.hidden=cor.q<2||!total; el.textContent="Total geral: "+total;
   const g=$("c-ger"), a=analiseGer(); if(!g) return;
-  if(!a){ g.hidden=true; return; } g.hidden=false;
-  let cls,l1;
-  if(!a.kva){ cls="at"; l1="Escolha o gerador (kVA) para conferir a carga."; }
-  else if(a.pct>100){ cls="ruim"; l1="🔴 Maior fase "+fA(a.Imax)+" passa da nominal do gerador de "+a.kva+" kVA ("+fA(a.In)+" em "+a.V+" V). Precisa de pelo menos "+a.gMin+" kVA."; }
-  else if(a.pct>80){ cls="at"; l1="🟡 Maior fase "+fA(a.Imax)+" = "+Math.round(a.pct)+"% do gerador de "+a.kva+" kVA. Pouca folga: o ideal é até 80% ("+a.gMin+" kVA ou mais)."; }
-  else { cls="ok"; l1="🟢 Maior fase "+fA(a.Imax)+" = "+Math.round(a.pct)+"% do gerador de "+a.kva+" kVA ("+fA(a.In)+" em "+a.V+" V)."; }
-  let h="<span></span><span>Cabos 120 mm² pela carga: "+a.cabC+" por fase"+(a.kva?" · pela nominal do gerador: "+a.cabG+" por fase":"")+"</span>";
-  g.className="ger "+cls; g.innerHTML=h; g.firstChild.textContent=l1; }
+  if(!a){ g.hidden=true; return; } g.hidden=false; g.className="ger at"; g.textContent="📊 Maior fase: "+fA(a.Imax); }
 function opcoes(n,sel){ let h=""; for(let i=1;i<=n;i++) h+='<option value="'+i+'"'+(i===sel?" selected":"")+">"+i+"</option>"; return h; }
 function renderCor(){
   const box=$("box-cor"); box.hidden=!(tipo==="bt"||tipo==="em"); if(box.hidden) return;
@@ -634,7 +627,6 @@ function pendencias(){
     if(vazio("f-metr")) P.push(["📏 Metragem de cabos","f-metr"]);
     for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++){ const v=cor.v[q+"-"+e]||{};
       const f=["R","S","T"].filter(x=>corNum(v[x])==null); if(f.length) P.push(["⚡ Corrente quadro "+q+" entrada "+e+": falta "+f.join(", "),"box-cor"]); }
-    const a=analiseGer(); if(a&&a.kva&&a.pct>100) P.push(["🔴 Gerador pequeno para a carga ("+Math.round(a.pct)+"%)","box-cor"]);
   }
   if(tipo==="mt"&&!desm) P.push(["⚠️ Eletrocentro desmembrado? (SIM/NÃO)","box-desm"]);
   if(!viab) P.push(["✅ Viabilidade SIM/NÃO","v-sim"]);
