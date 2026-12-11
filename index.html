@@ -152,6 +152,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .cores{display:flex;gap:4px}
 .cor{width:28px;height:28px;flex:none;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
 .cor[aria-pressed="true"]{border-color:#fff}
+.cor-q{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+.cor-q select{font:inherit;font-size:1rem;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px}
+.cor-lin{display:grid;grid-template-columns:3.6em repeat(4,minmax(0,1fr));gap:6px;align-items:center}
+.cor-lin b{font-family:var(--display);font-size:1.05rem;color:var(--muted)}
+.cor-lin input{font:inherit;font-size:1.05rem;font-weight:700;text-align:center;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 2px;width:100%;min-width:0}
+.cor-cab{font-size:.75rem;font-weight:700;color:var(--muted);text-align:center}
+.cor-tot{font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -162,7 +169,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 14h55</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -219,6 +226,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
       <label>🔌 Cabos adicionais<input id="f-cabos" type="text" inputmode="numeric" placeholder="Qtd."></label>
       <label>🧱 Passa-cabos<input id="f-passa" type="text" inputmode="numeric" placeholder="Qtd."></label>
     </div>
+    <div class="metr-box" id="box-cor" style="grid-column:1/-1"></div>
     <label style="grid-column:1/-1">ℹ️ Observações<textarea id="f-obs" rows="4" placeholder="Ex.: Padrão do cliente irregular"></textarea></label>
     <div class="viab" role="group" aria-label="Viabilidade" style="grid-column:1/-1">
       <span>Viabilidade</span>
@@ -282,6 +290,18 @@ const LISTAS = {
 const NOMES = {bt:"B.T", mt:"M.T", em:"B.T EMERGENCIAL"};
 const CAMPOS = ["f-kva","f-end","f-princ","f-resp","f-resp-tel","f-viab","f-viab-tel","f-obs","f-metr","f-metr-det","f-paraf","f-cabos","f-passa","f-motivo"];
 let tipo = "bt";
+let cor = {q:1, ent:[1,1,1,1], v:{}};   // correntes medidas por quadro/entrada
+function nEnt(){ let n=0; for(let q=1;q<=cor.q;q++) n+=(cor.ent[q-1]||1); return n; }
+function itens(){
+  const L=LISTAS[tipo], out=[], multi=(tipo==="bt"||tipo==="em")&&nEnt()>1; let pos=false;
+  L.forEach((n,i)=>{
+    if(multi && /^Corrente fase [RST]$/.test(n)){
+      if(!pos){ pos=true; for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++) out.push({n:"Corrente Q"+q+" · entrada "+e,k:tipo+"-c"+q+"-"+e}); }
+      return; }
+    out.push({n,k:tipo+"-"+i});
+  });
+  return out;
+}
 let fotos = {};        // chave "bt-0" -> endereço da imagem para mostrar
 let blobs = {};        // chave "bt-0" -> arquivo da foto (original, sem perder qualidade)
 let inicio = 0;        // hora em que a visita começou
@@ -315,7 +335,7 @@ function carregarTudo(){
       if(!db) return res();
       const st=db.transaction("kv").objectStore("kv"); const req=st.openCursor();
       const migrar=[];
-      req.onsuccess=()=>{ const c=req.result; if(!c){ migrar.forEach(k=>salvar("foto:"+k,blobs[k])); return res(); } if(c){ if(c.key.startsWith("foto:")){ const k=c.key.slice(5); if(setFoto(k,c.value)) migrar.push(k); recuperadas++; } else if(c.key==="inicio") inicio=c.value||0; else if(c.key.startsWith("orig:")) origs[c.key.slice(5)]=c.value; else if(c.key.startsWith("marcas:")) marcas[c.key.slice(7)]=c.value||[]; else if(c.key==="tipo") tipo=c.value; else if(c.key==="viab") viab=c.value||""; else if(c.key==="desm") desm=c.value||""; else if(c.key.startsWith("campo:")){const el=$(c.key.slice(6)); if(el){ el.value=c.value; if(c.value) camposRecuperados++; }} c.continue(); } };
+      req.onsuccess=()=>{ const c=req.result; if(!c){ migrar.forEach(k=>salvar("foto:"+k,blobs[k])); return res(); } if(c){ if(c.key.startsWith("foto:")){ const k=c.key.slice(5); if(setFoto(k,c.value)) migrar.push(k); recuperadas++; } else if(c.key==="inicio") inicio=c.value||0; else if(c.key.startsWith("orig:")) origs[c.key.slice(5)]=c.value; else if(c.key.startsWith("marcas:")) marcas[c.key.slice(7)]=c.value||[]; else if(c.key==="tipo") tipo=c.value; else if(c.key==="correntes"){ const v=c.value||{}; if(v.q) cor.q=v.q; if(Array.isArray(v.ent)) cor.ent=v.ent; if(v.v) cor.v=v.v; if(Object.keys(cor.v).length) camposRecuperados++; } else if(c.key==="viab") viab=c.value||""; else if(c.key==="desm") desm=c.value||""; else if(c.key.startsWith("campo:")){const el=$(c.key.slice(6)); if(el){ el.value=c.value; if(c.value) camposRecuperados++; }} c.continue(); } };
       req.onerror=()=>res();
     }catch(e){ res(); }
   });
@@ -348,10 +368,11 @@ function render(){
   $("box-metr").hidden = !(tipo==="bt"||tipo==="em");
   $("box-motivo").hidden = viab!=="nao";
   $("d-sim").setAttribute("aria-pressed",desm==="sim"); $("d-nao").setAttribute("aria-pressed",desm==="nao");
-  const lista = LISTAS[tipo], grid=$("grid"); grid.innerHTML="";
+  renderCor();
+  const lista = itens(), grid=$("grid"); grid.innerHTML="";
   let feitas=0;
-  lista.forEach((nome,i)=>{
-    const k=tipo+"-"+i, f=fotos[k]; if(f) feitas++;
+  lista.forEach((it,i)=>{
+    const nome=it.n, k=it.k, f=fotos[k]; if(f) feitas++;
     const slot=document.createElement("div"); slot.className="slot"+(f?" filled":"");
     const pic=document.createElement("div"); pic.className="pic";
     if(f){ const im=document.createElement("img"); im.src=f; im.alt=nome; pic.appendChild(im);
@@ -394,7 +415,7 @@ async function receber(file, daCamera){
     const b=await reduzir(file);
     delete origs[k]; delete marcas[k]; salvar("orig:"+k,null); salvar("marcas:"+k,null);
     setFoto(k,b); salvar("foto:"+k,b); marcarInicio(); render();
-    const [tp,ix]=k.split("-"); const nome=(LISTAS[tp]||[])[+ix]||"";
+    const nome=(itens().find(x=>x.k===k)||{}).n||"";
     if(nome==="Folha da viabilidade") lerEndereco(fotos[k]);
     else if(daCamera && etiquetaPadrao(nome)) abrirEditor(k,nome);
   }
@@ -441,9 +462,9 @@ async function lerEndereco(dataUrl){
     ocrStatus("Não consegui ler agora. Precisa de internet na primeira vez. Digite o endereço.","err");
   }finally{ $("ler-end").disabled=false; }
 }
-$("ler-end").onclick=()=>{ const i=(LISTAS[tipo]||[]).indexOf("Folha da viabilidade");
-  if(i<0){ ocrStatus("Esta visita não tem folha da viabilidade.","err"); return; }
-  lerEndereco(fotos[tipo+"-"+i]); };
+$("ler-end").onclick=()=>{ const it=itens().find(x=>x.n==="Folha da viabilidade");
+  if(!it){ ocrStatus("Esta visita não tem folha da viabilidade.","err"); return; }
+  lerEndereco(fotos[it.k]); };
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{ tipo=b.dataset.tipo; salvar("tipo",tipo); render(); });
 /* Máscara de telefone enquanto digita: (11) 91234-5678 */
 function mascaraTel(v){
@@ -478,6 +499,48 @@ function fone(v){
   else if(d.length===10) f="("+d.slice(0,2)+") "+d.slice(2,6)+"-"+d.slice(6);
   return "📞 "+f+"\n";
 }
+/* ---------- correntes medidas: vários quadros e entradas ---------- */
+const FASES=["R","S","T","N"];
+function corNum(v){ const x=parseFloat(String(v==null?"":v).replace(",",".").replace(/[^\d.]/g,"")); return isNaN(x)?null:x; }
+function corFmt(x){ return (Math.round(x*10)/10).toLocaleString("pt-BR"); }
+function corSalvar(){ salvar("correntes",{q:cor.q,ent:cor.ent,v:cor.v}); marcarInicio(); }
+function corSomas(){
+  const lin=[], tot={R:0,S:0,T:0,N:0}, tem={};
+  for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++){
+    const v=cor.v[q+"-"+e]||{}, parts=[];
+    FASES.forEach(f=>{ const x=corNum(v[f]); if(x!=null){ parts.push(f+" "+corFmt(x)); tot[f]+=x; tem[f]=1; } });
+    if(parts.length) lin.push({rot:"Q"+q+"·E"+e, t:parts.join(" | ")});
+  }
+  const total=FASES.filter(f=>tem[f]).map(f=>f+" "+corFmt(tot[f])).join(" | ");
+  return {lin,total};
+}
+function txtCor(){
+  const {lin,total}=corSomas(); if(!lin.length) return "";
+  if(nEnt()===1) return "⚡ Correntes: "+lin[0].t+" A\n";
+  let t="⚡ CORRENTES MEDIDAS ("+cor.q+(cor.q>1?" quadros, ":" quadro, ")+nEnt()+" entradas)\n";
+  lin.forEach(l=>t+="├ "+l.rot+": "+l.t+" A\n");
+  return t+"└ TOTAL: "+total+" A\n";
+}
+function corTotal(){ const el=$("c-tot"); if(!el) return; const {total}=corSomas();
+  el.hidden=nEnt()<2||!total; el.textContent="Total por fase: "+total+" A"; }
+function opcoes(n,sel){ let h=""; for(let i=1;i<=n;i++) h+='<option value="'+i+'"'+(i===sel?" selected":"")+">"+i+"</option>"; return h; }
+function renderCor(){
+  const box=$("box-cor"); box.hidden=!(tipo==="bt"||tipo==="em"); if(box.hidden) return;
+  let h='<label>⚡ Correntes medidas (A)</label><div class="cor-q">Quadros <select id="c-q" aria-label="Quantos quadros">'+opcoes(4,cor.q)+'</select></div>';
+  for(let q=1;q<=cor.q;q++) h+='<div class="cor-q">Quadro '+q+' · entradas <select data-qe="'+q+'" aria-label="Entradas do quadro '+q+'">'+opcoes(4,cor.ent[q-1]||1)+'</select></div>';
+  h+='<div class="cor-lin"><span></span>'+FASES.map(f=>'<span class="cor-cab">'+f+(f==="N"?" (se tiver)":"")+'</span>').join("")+'</div>';
+  for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++){
+    const id=q+"-"+e, v=cor.v[id]||{};
+    h+='<div class="cor-lin"><b>Q'+q+'·E'+e+'</b>'+FASES.map(f=>'<input inputmode="decimal" data-ce="'+id+'" data-f="'+f+'" aria-label="Quadro '+q+' entrada '+e+' fase '+f+'" value="'+String(v[f]||"").replace(/"/g,"")+'">').join("")+'</div>';
+  }
+  h+='<div class="cor-tot" id="c-tot" hidden></div><p class="note">Mais de uma entrada: as fotos de corrente viram 1 foto por entrada (alicate em qualquer fase). Os valores vão digitados no relatório.</p>';
+  box.innerHTML=h; corTotal();
+}
+$("box-cor").addEventListener("change",e=>{ const el=e.target;
+  if(el.id==="c-q"){ cor.q=+el.value; corSalvar(); render(); }
+  else if(el.dataset.qe){ cor.ent[+el.dataset.qe-1]=+el.value; corSalvar(); render(); } });
+$("box-cor").addEventListener("input",e=>{ const el=e.target; if(!el.dataset.ce) return;
+  (cor.v[el.dataset.ce]=cor.v[el.dataset.ce]||{})[el.dataset.f]=el.value; corSalvar(); corTotal(); atualizarPreview(); });
 function resumo(){
   const end=$("f-end").value.trim(), resp=$("f-resp").value.trim(), vz=$("f-viab").value.trim(), obs=$("f-obs").value.trim();
   let t="⚡ VISITA TÉCNICA "+NOMES[tipo]+" ⚡\n━━━━━━━━━━━━\n📅 "+dataVisita()+"\n";
@@ -500,6 +563,7 @@ function resumo(){
     if(pa) t+="🔩 Parafusos p/ emenda: "+pa+"\n";
     if(ca) t+="🔌 Cabos adicionais: "+ca+"\n";
     if(ps) t+="🧱 Passa-cabos: "+ps+"\n";
+    t+=txtCor();
   }
   if(obs) t+="ℹ️ "+obs+"\n";
   t+="\n👷 Técnico: Reinaldo\n"+fone(TEC_TEL);
@@ -531,7 +595,7 @@ function paraArquivo(dataUrl,nome){
 }
 function carregarImg(src){ return new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=src; }); }
 function carimbo(){ const d=new Date(); return d.toLocaleDateString("pt-BR").replace(/\//g,"-")+" "+String(d.getHours()).padStart(2,"0")+"h"+String(d.getMinutes()).padStart(2,"0"); }
-function itensComFoto(){ const L=LISTAS[tipo], r=[]; L.forEach((n,i)=>{ const f=fotos[tipo+"-"+i]; if(f) r.push({n,i,f,b:blobs[tipo+"-"+i]}); }); return r; }
+function itensComFoto(){ const r=[]; itens().forEach((x,i)=>{ const f=fotos[x.k]; if(f) r.push({n:x.n,i,k:x.k,f,b:blobs[x.k]}); }); return r; }
 function paraBlob(c){ return new Promise(r=>c.toBlob(r,"image/jpeg",.95)); }
 async function enviarOuBaixar(arquivos,msgBaixado){
   try{ await navigator.clipboard.writeText(resumo()); }catch(e){}
@@ -597,9 +661,9 @@ function botaoResto(){
 async function enviarSoltas(){
   const itens=itensComFoto(); if(!itens.length){ toast("Nenhuma foto ainda. Toque nos quadros para adicionar.", true); return; }
   prepararEnvio();
-  const pend=itens.filter(it=>{ const k=tipo+"-"+it.i; const r=envio.get(k); return !(r&&r.f); });
+  const pend=itens.filter(it=>{ const k=it.k; const r=envio.get(k); return !(r&&r.f); });
   if(pend.length){ toast("Preparando as fotos… toque de novo em 1 segundo."); await fila; toast("Fotos prontas. Toque em Enviar fotos."); return; }
-  const arquivos=itens.map(it=>envio.get(tipo+"-"+it.i).f);
+  const arquivos=itens.map(it=>envio.get(it.k).f);
   try{ await navigator.clipboard.writeText(resumo()); }catch(e){}
   const lote=arquivos.slice(0,10); const r=await compartilhar(lote);
   if(r==="ok"){ restantes=arquivos.slice(lote.length); botaoResto();
@@ -856,7 +920,7 @@ $("reset").onclick=()=>{ $("confirm").hidden=false; $("reset").hidden=true; };
 $("no").onclick=()=>{ $("confirm").hidden=true; $("reset").hidden=false; };
 $("yes").onclick=()=>{
   Object.keys(fotos).forEach(k=>{ salvar("foto:"+k,null); tirarFoto(k); }); inicio=0; salvar("inicio",null); $("recup").hidden=true;
-  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); setViab(""); setDesm(""); $("metr-det").textContent="";
+  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); cor={q:1,ent:[1,1,1,1],v:{}}; salvar("correntes",null); setViab(""); setDesm(""); $("metr-det").textContent="";
   $("confirm").hidden=true; $("reset").hidden=false; $("fallback").hidden=true; render(); toast("Pronto para nova visita.");
 };
 
