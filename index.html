@@ -197,7 +197,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h10</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h15</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -558,9 +558,9 @@ function txtCor(){
   if(cor.q>1) t+="\n🔥 *TOTAL GERAL*\n"+fasesTxt(S.tot,S.tem);
   return t;
 }
+const TRACO="- - - - - - - - - - - - - - -";
 function blocoCor(){ const c=txtCor(); if(!c) return "";
-  const L="▬▬▬▬▬▬▬▬▬▬▬▬";
-  return "\n"+L+"\n🚨⚡ *CORRENTES MEDIDAS* ⚡🚨\n"+L+"\n"+c+txtGer()+L+"\n"; }
+  return "🚨⚡ *CORRENTES MEDIDAS* ⚡🚨\n"+c+txtGer()+TRACO+"\n"; }
 function txtGer(){ const a=analiseGer(); if(!a) return "";
   return "\n📊 *MAIOR FASE: "+a.fMax+" – "+fA(a.Imax)+"*\n"; }
 function analiseGer(){
@@ -651,13 +651,14 @@ function renderPend(){ const b=$("pend"); if(!b) return; const P=pendencias();
     b.appendChild(x); }); }
 function resumo(){
   const end=$("f-end").value.trim(), resp=$("f-resp").value.trim(), vz=$("f-viab").value.trim(), obs=$("f-obs").value.trim();
-  let t="⚡ VISITA TÉCNICA "+NOMES[tipo]+" ⚡\n━━━━━━━━━━━━\n📅 "+dataVisita()+"\n";
+  let t="⚡ VISITA TÉCNICA "+NOMES[tipo]+" ⚡\n"+TRACO+"\n📅 "+dataVisita()+"\n";
   const AL=(tipo==="mt" && desm==="sim");
   if(AL) t="🚨🚨🚨🚨🚨🚨🚨🚨\n*⚠️ ATENÇÃO ⚠️*\n*ELETROCENTRO DESMEMBRADO*\n🚨🚨🚨🚨🚨🚨🚨🚨\n\n"+t;
   const kva=$("f-kva").value; if(kva) t+="🔋 Gerador: "+kva+" kVA\n";
   if(end) t+="📍 Endereço da viabilidade: "+end+"\n";
   const princ=$("f-princ").value.trim();
   if(princ) t+="↔️ Paralela à rua principal: "+princ+"\n";
+  t+=TRACO+"\n";
   if(tipo==="bt"||tipo==="em") t+=blocoCor();
   if(tipo==="mt" && desm==="nao") t+="🔌 Eletrocentro: não desmembrado\n";
   if(resp) t+="👤 Responsável local: "+resp+"\n";
@@ -674,7 +675,7 @@ function resumo(){
     if(ps) t+="🧱 Passa-cabos: "+ps+"\n";
   }
   if(obst.length) t+="🚧 Obstáculos: "+obst.join(", ")+"\n";
-  if(obs){ const TR="- - - - - - - - - - - - - - -"; t+="\n"+TR+"\n📝 *OBSERVAÇÕES*\n"+obs+"\n"+TR+"\n"; }
+  if(obs){ const TR=TRACO; t+="\n"+TR+"\n📝 *OBSERVAÇÕES*\n"+obs+"\n"+TR+"\n"; }
   t+="\n👷 Técnico: Reinaldo\n"+fone(TEC_TEL);
   if(viab==="sim") t+="✅ VIABILIDADE: SIM";
   else if(viab==="nao"){ t+="❌ VIABILIDADE: NÃO"; const mo=$("f-motivo").value.trim(); if(mo) t+="\n📝 Motivo: "+mo; }
