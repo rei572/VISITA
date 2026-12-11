@@ -174,6 +174,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .pend button{font:inherit;text-align:left;background:transparent;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);color:inherit;padding:8px 0;cursor:pointer;font-weight:600}
 .ger{border-radius:10px;padding:10px 12px;font-weight:600;display:flex;flex-direction:column;gap:3px}
 .ger.ok{background:var(--ok-bg);color:var(--ok)} .ger.at{background:#fff4d6;color:#8a5a00} .ger.ruim{background:var(--miss-bg);color:var(--miss)}
+.cor-box{border:3px solid var(--accent);border-radius:14px;padding:0 12px 12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));gap:8px}
+.cor-head{margin:0 -12px 4px;padding:10px 12px;background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-weight:700;font-size:1.45rem;letter-spacing:.04em;border-radius:10px 10px 0 0;line-height:1.1}
+.cor-head small{display:block;font-family:var(--body);font-weight:600;font-size:.8rem;letter-spacing:0;text-transform:none}
+.cor-box .cor-tot{font-size:1.05rem;border:2px solid var(--fg)}
+.cor-box #c-tot{background:var(--fg);color:var(--bg);font-size:1.15rem}
 .cor-bloco{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;background:color-mix(in srgb,var(--surface) 60%,transparent)}
 .cor-qt{font-family:var(--display);font-weight:700;font-size:1.15rem;text-transform:uppercase;letter-spacing:.03em}
 .cor-tot{font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -187,7 +192,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h15</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h20</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -244,7 +249,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
       <label>🔌 Cabos adicionais<input id="f-cabos" type="text" inputmode="numeric" placeholder="Qtd."></label>
       <label>🧱 Passa-cabos<input id="f-passa" type="text" inputmode="numeric" placeholder="Qtd."></label>
     </div>
-    <div class="metr-box" id="box-cor" style="grid-column:1/-1"></div>
+    <div class="metr-box cor-box" id="box-cor" style="grid-column:1/-1"></div>
     <div class="metr-box" style="grid-column:1/-1"><label>🚧 Obstáculos no local</label><div class="obst" id="obst"></div></div>
     <label style="grid-column:1/-1">ℹ️ Observações<textarea id="f-obs" rows="4" placeholder="Ex.: Padrão do cliente irregular"></textarea></label>
     <div class="viab" role="group" aria-label="Viabilidade" style="grid-column:1/-1">
@@ -542,15 +547,18 @@ function corSomas(){
 }
 function txtCor(){
   const {quadros,total}=corSomas(); if(!total) return "";
-  if(nEnt()===1) return "⚡ *CORRENTES:* "+total+"\n";
-  let t="⚡ *CORRENTES MEDIDAS*\n";
+  if(nEnt()===1) return "👉 *"+total+"*\n";
+  let t="";
   quadros.forEach(Q=>{ if(!Q.total) return;
-    t+="🔹 *QUADRO "+Q.q+" – TOTAL:* "+Q.total+"\n";
+    t+="🔹 *QUADRO "+Q.q+" – TOTAL:*\n👉 *"+Q.total+"*\n";
     if(Q.n>1) Q.ents.forEach((E,i)=>t+=(i===Q.ents.length-1?"└ ":"├ ")+"Entrada "+E.e+": "+E.t+"\n");
   });
-  if(cor.q>1) t+="✅ *TOTAL GERAL:* "+total+"\n";
+  if(cor.q>1) t+="\n🔥 *TOTAL GERAL:*\n👉 *"+total+"*\n";
   return t;
 }
+function blocoCor(){ const c=txtCor(); if(!c) return "";
+  const L="▬▬▬▬▬▬▬▬▬▬▬▬";
+  return "\n"+L+"\n🚨⚡ *CORRENTES MEDIDAS* ⚡🚨\n"+L+"\n"+c+txtGer()+L+"\n"; }
 function txtGer(){ const a=analiseGer(); if(!a||!a.kva) return "";
   return "📊 Maior fase: "+fA(a.Imax)+" = "+Math.round(a.pct)+"% do gerador ("+a.kva+" kVA, "+a.V+" V)"+(a.pct>100?" 🔴":a.pct>80?" 🟡":" 🟢")+"\n🧵 Cabos 120 mm²: "+a.cabG+" por fase"+(a.N>0?" + "+Math.ceil(a.cabG/2)+" neutro":"")+" (nominal do gerador)\n"; }
 function analiseGer(){
@@ -578,7 +586,7 @@ function corTotal(){ const el=$("c-tot"); if(!el) return; const {total}=corSomas
 function opcoes(n,sel){ let h=""; for(let i=1;i<=n;i++) h+='<option value="'+i+'"'+(i===sel?" selected":"")+">"+i+"</option>"; return h; }
 function renderCor(){
   const box=$("box-cor"); box.hidden=!(tipo==="bt"||tipo==="em"); if(box.hidden) return;
-  let h='<label>⚡ Correntes medidas (A)</label><div class="cor-q">Tensão entre fases <select id="c-vt" aria-label="Tensão entre fases">'+["220","380","440"].map(v=>'<option value="'+v+'"'+(v===cor.vt?" selected":"")+">"+v+" V</option>").join("")+'</select></div><div class="cor-q">Quadros <select id="c-q" aria-label="Quantos quadros">'+opcoes(4,cor.q)+'</select></div>';
+  let h='<div class="cor-head">⚡ CORRENTES MEDIDAS <small>base do gerador e dos cabos</small></div><div class="cor-q">Tensão entre fases <select id="c-vt" aria-label="Tensão entre fases">'+["220","380","440"].map(v=>'<option value="'+v+'"'+(v===cor.vt?" selected":"")+">"+v+" V</option>").join("")+'</select></div><div class="cor-q">Quadros <select id="c-q" aria-label="Quantos quadros">'+opcoes(4,cor.q)+'</select></div>';
   for(let q=1;q<=cor.q;q++) h+='<div class="cor-q">Quadro '+q+' · entradas <select data-qe="'+q+'" aria-label="Entradas do quadro '+q+'">'+opcoes(4,cor.ent[q-1]||1)+'</select></div>';
   for(let q=1;q<=cor.q;q++){
     h+='<div class="cor-bloco"><div class="cor-qt">Quadro '+q+'</div><div class="cor-lin"><span></span>'+FASES.map(f=>'<span class="cor-cab">'+f+(f==="N"?" (se tiver)":"")+'</span>').join("")+'</div>';
@@ -652,6 +660,7 @@ function resumo(){
   if(end) t+="📍 Endereço: "+end+"\n";
   const princ=$("f-princ").value.trim();
   if(princ) t+="↔️ Paralela à rua principal: "+princ+"\n";
+  if(tipo==="bt"||tipo==="em") t+=blocoCor();
   if(tipo==="mt" && desm==="nao") t+="🔌 Eletrocentro: não desmembrado\n";
   if(resp) t+="👤 Responsável local: "+resp+"\n";
   t+=fone($("f-resp-tel").value);
@@ -665,7 +674,6 @@ function resumo(){
     if(pa) t+="🔩 Parafusos p/ emenda: "+pa+"\n";
     if(ca) t+="🔌 Cabos adicionais: "+ca+"\n";
     if(ps) t+="🧱 Passa-cabos: "+ps+"\n";
-    t+=txtCor(); t+=txtGer();
   }
   if(obst.length) t+="🚧 Obstáculos: "+obst.join(", ")+"\n";
   if(obs) t+="ℹ️ "+obs+"\n";
