@@ -192,7 +192,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h30</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h35</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -562,7 +562,7 @@ function blocoCor(){ const c=txtCor(); if(!c) return "";
 function txtGer(){ const a=analiseGer(); if(!a||!a.kva) return "";
   return "📊 Maior fase: "+fA(a.Imax)+" = "+Math.round(a.pct)+"% do gerador ("+a.kva+" kVA, "+a.V+" V)"+(a.pct>100?" 🔴":a.pct>80?" 🟡":" 🟢")+"\n🧵 Cabos 120 mm²: "+a.cabG+" por fase"+" (nominal do gerador)\n"; }
 function analiseGer(){
-  const {tot,tem}=corSomas(), kva=+$("f-kva").value||0, V=+cor.vt||220;
+  const {tot,tem}=corSomas(), kva=+$("f-kva").value||0, V=220;
   if(!(tem.R||tem.S||tem.T)) return null;
   const Imax=Math.max(tem.R?tot.R:0,tem.S?tot.S:0,tem.T?tot.T:0), cabC=Math.max(1,Math.ceil(Imax/322-1e-9));
   if(!kva) return {Imax,cabC,kva:0,N:tem.N?tot.N:0};
@@ -585,7 +585,7 @@ function corTotal(){ const el=$("c-tot"); if(!el) return; const {total}=corSomas
 function opcoes(n,sel){ let h=""; for(let i=1;i<=n;i++) h+='<option value="'+i+'"'+(i===sel?" selected":"")+">"+i+"</option>"; return h; }
 function renderCor(){
   const box=$("box-cor"); box.hidden=!(tipo==="bt"||tipo==="em"); if(box.hidden) return;
-  let h='<div class="cor-head">⚡ CORRENTES MEDIDAS <small>base do gerador e dos cabos</small></div><div class="cor-q">Tensão entre fases <select id="c-vt" aria-label="Tensão entre fases">'+["220","380","440"].map(v=>'<option value="'+v+'"'+(v===cor.vt?" selected":"")+">"+v+" V</option>").join("")+'</select></div><div class="cor-q">Quadros <select id="c-q" aria-label="Quantos quadros">'+opcoes(4,cor.q)+'</select></div>';
+  let h='<div class="cor-head">⚡ CORRENTES MEDIDAS <small>base do gerador e dos cabos</small></div><div class="cor-q">Quadros <select id="c-q" aria-label="Quantos quadros">'+opcoes(4,cor.q)+'</select></div>';
   for(let q=1;q<=cor.q;q++) h+='<div class="cor-q">Quadro '+q+' · entradas <select data-qe="'+q+'" aria-label="Entradas do quadro '+q+'">'+opcoes(4,cor.ent[q-1]||1)+'</select></div>';
   for(let q=1;q<=cor.q;q++){
     h+='<div class="cor-bloco"><div class="cor-qt">Quadro '+q+'</div><div class="cor-lin"><span></span>'+FASES.map(f=>'<span class="cor-cab">'+f+'</span>').join("")+'</div>';
