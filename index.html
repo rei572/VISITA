@@ -208,7 +208,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h40</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h45</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -230,7 +230,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 
   <h2 class="sec">Relatório da visita</h2>
   <div class="fields">
-    <label style="grid-column:1/-1">🔋 Gerador (kVA)<select id="f-kva"><option value="">Selecione…</option><option value="20">20 kVA</option><option value="25">25 kVA</option><option value="30">30 kVA</option><option value="40">40 kVA</option><option value="45">45 kVA</option><option value="50">50 kVA</option><option value="55">55 kVA</option><option value="60">60 kVA</option><option value="65">65 kVA</option><option value="75">75 kVA</option><option value="80">80 kVA</option><option value="85">85 kVA</option><option value="90">90 kVA</option><option value="100">100 kVA</option><option value="105">105 kVA</option><option value="115">115 kVA</option><option value="125">125 kVA</option><option value="140">140 kVA</option><option value="150">150 kVA</option><option value="165">165 kVA</option><option value="180">180 kVA</option><option value="200">200 kVA</option><option value="230">230 kVA</option><option value="250">250 kVA</option><option value="260">260 kVA</option><option value="275">275 kVA</option><option value="300">300 kVA</option><option value="330">330 kVA</option><option value="350">350 kVA</option><option value="375">375 kVA</option><option value="400">400 kVA</option><option value="415">415 kVA</option><option value="450">450 kVA</option><option value="500">500 kVA</option><option value="550">550 kVA</option><option value="600">600 kVA</option><option value="650">650 kVA</option><option value="700">700 kVA</option><option value="750">750 kVA</option><option value="800">800 kVA</option><option value="850">850 kVA</option><option value="900">900 kVA</option><option value="940">940 kVA</option></select></label>
+    <label id="box-kva" style="grid-column:1/-1">🔋 Gerador (kVA)<select id="f-kva"><option value="">Selecione…</option><option value="20">20 kVA</option><option value="25">25 kVA</option><option value="30">30 kVA</option><option value="40">40 kVA</option><option value="45">45 kVA</option><option value="50">50 kVA</option><option value="55">55 kVA</option><option value="60">60 kVA</option><option value="65">65 kVA</option><option value="75">75 kVA</option><option value="80">80 kVA</option><option value="85">85 kVA</option><option value="90">90 kVA</option><option value="100">100 kVA</option><option value="105">105 kVA</option><option value="115">115 kVA</option><option value="125">125 kVA</option><option value="140">140 kVA</option><option value="150">150 kVA</option><option value="165">165 kVA</option><option value="180">180 kVA</option><option value="200">200 kVA</option><option value="230">230 kVA</option><option value="250">250 kVA</option><option value="260">260 kVA</option><option value="275">275 kVA</option><option value="300">300 kVA</option><option value="330">330 kVA</option><option value="350">350 kVA</option><option value="375">375 kVA</option><option value="400">400 kVA</option><option value="415">415 kVA</option><option value="450">450 kVA</option><option value="500">500 kVA</option><option value="550">550 kVA</option><option value="600">600 kVA</option><option value="650">650 kVA</option><option value="700">700 kVA</option><option value="750">750 kVA</option><option value="800">800 kVA</option><option value="850">850 kVA</option><option value="900">900 kVA</option><option value="940">940 kVA</option></select></label>
     <label style="grid-column:1/-1">📍 Endereço da viabilidade<input id="f-end" type="text" placeholder="Ex.: R. Jerônimo Dias Ribeiro, 308 – Jardim São Paulo"></label>
     <div class="ocr" style="grid-column:1/-1">
       <button type="button" class="btn" id="ler-end">🔎 Ler endereço da folha da viabilidade</button>
@@ -406,6 +406,7 @@ function render(){
   $("tab-mt").setAttribute("aria-pressed", tipo==="mt");
   $("tab-em").setAttribute("aria-pressed", tipo==="em");
   $("box-desm").hidden = tipo!=="mt";
+  $("box-kva").hidden = tipo==="mt";
   $("box-mat").hidden = !(tipo==="bt"||tipo==="em");
   $("box-metr").hidden = !(tipo==="bt"||tipo==="em");
   $("box-motivo").hidden = viab!=="nao";
@@ -665,7 +666,7 @@ function renderObst(){ const b=$("obst"); b.innerHTML="";
 function pendencias(){
   const P=[], vazio=id=>!$(id).value.trim();
   itens().forEach(it=>{ if(!fotos[it.k]) P.push(["📷 "+it.n,"slot-"+it.k]); });
-  if(vazio("f-kva")) P.push(["🔋 Gerador (kVA)","f-kva"]);
+  if(tipo!=="mt"&&vazio("f-kva")) P.push(["🔋 Gerador (kVA)","f-kva"]);
   if(vazio("f-end")) P.push(["📍 Endereço da viabilidade","f-end"]);
   if(vazio("f-resp")) P.push(["👤 Responsável local","f-resp"]);
   if(vazio("f-resp-tel")) P.push(["📞 Telefone do responsável","f-resp-tel"]);
@@ -690,7 +691,7 @@ function resumo(){
   let t="⚡ VISITA TÉCNICA "+NOMES[tipo]+" ⚡\n"+TRACO+"\n📅 "+dataVisita()+"\n";
   const AL=(tipo==="mt" && desm==="sim");
   if(AL) t="🚨🚨🚨🚨🚨🚨🚨🚨\n*⚠️ ATENÇÃO ⚠️*\n*ELETROCENTRO DESMEMBRADO*\n🚨🚨🚨🚨🚨🚨🚨🚨\n\n"+t;
-  const kva=$("f-kva").value; if(kva) t+="🔋 Gerador: "+kva+" kVA\n";
+  const kva=$("f-kva").value; if(kva&&tipo!=="mt") t+="🔋 Gerador: "+kva+" kVA\n";
   if(end) t+="📍 Endereço da viabilidade: "+end+"\n";
   const princ=$("f-princ").value.trim();
   if(princ) t+="↔️ Paralela à rua principal: "+princ+"\n";
