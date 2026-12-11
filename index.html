@@ -208,7 +208,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h50</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 11/12 · 00h55</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -244,8 +244,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     </div>
     <label style="grid-column:1/-1">👤 Responsável local<input id="f-resp" type="text" placeholder="Nome do responsável"></label>
     <label style="grid-column:1/-1">📞 Telefone do responsável<input id="f-resp-tel" type="tel" inputmode="numeric" placeholder="(11) 91234-5678"></label>
-    <label style="grid-column:1/-1">🤝 Viabilizador<input id="f-viab" type="text" placeholder="Nome do viabilizador"></label>
-    <label style="grid-column:1/-1">📞 Telefone do viabilizador<input id="f-viab-tel" type="tel" inputmode="numeric" placeholder="(11) 91234-5678"></label>
+    <label hidden style="grid-column:1/-1">🤝 Viabilizador<input id="f-viab" type="text" placeholder="Nome do viabilizador"></label>
+    <label hidden style="grid-column:1/-1">📞 Telefone do viabilizador<input id="f-viab-tel" type="tel" inputmode="numeric" placeholder="(11) 91234-5678"></label>
     <div style="grid-column:1/-1" id="box-metr" class="metr-box">
       <label for="f-metr">📏 Metragem de cabos até o quadro (m)</label>
       <div class="metr-linha">
@@ -699,8 +699,7 @@ function resumo(){
   if(tipo==="mt" && desm==="nao") t+="🔌 Eletrocentro: não desmembrado\n";
   if(resp) t+="👤 Responsável local: "+resp+"\n";
   t+=fone($("f-resp-tel").value);
-  if(vz) t+="🤝 Viabilizador: "+vz+"\n";
-  t+=fone($("f-viab-tel").value);
+  // viabilizador: já vem na folha da viabilidade
   if(tipo==="bt"||tipo==="em"){
     const pa=$("f-paraf").value.trim(), ca=$("f-cabos").value.trim(), ps=$("f-passa").value.trim();
     const me=$("f-metr").value.trim().replace(/\s*m$/i,"");
