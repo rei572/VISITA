@@ -192,7 +192,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h35</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h40</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -541,19 +541,16 @@ function corSomas(){
       FASES.forEach(f=>{ const x=corNum(v[f]); if(x!=null){ et[f]=x; etem[f]=1; qt[f]+=x; qtem[f]=1; tot[f]+=x; tem[f]=1; } });
       if(Object.keys(etem).length) ents.push({e,t:linha(et,etem)});
     }
-    quadros.push({q,n:cor.ent[q-1]||1,ents,total:linha(qt,qtem)});
+    quadros.push({q,n:cor.ent[q-1]||1,ents,total:linha(qt,qtem),qt,qtem});
   }
   return {quadros,total:linha(tot,tem),tot,tem};
 }
+function fasesTxt(t,tem){ return FASES.filter(f=>tem[f]).map(f=>"👉 *Fase "+f+": "+fA(t[f])+"*\n").join(""); }
 function txtCor(){
-  const {quadros,total}=corSomas(); if(!total) return "";
-  if(nEnt()===1) return "👉 *"+total+"*\n";
+  const S=corSomas(); if(!S.total) return "";
   let t="";
-  quadros.forEach(Q=>{ if(!Q.total) return;
-    t+="🔹 *QUADRO "+Q.q+" – TOTAL:*\n👉 *"+Q.total+"*\n";
-    if(Q.n>1) Q.ents.forEach((E,i)=>t+=(i===Q.ents.length-1?"└ ":"├ ")+"Entrada "+E.e+": "+E.t+"\n");
-  });
-  if(cor.q>1) t+="\n🔥 *TOTAL GERAL:*\n👉 *"+total+"*\n";
+  S.quadros.forEach(Q=>{ if(!Q.total) return; if(t) t+="\n"; t+="🔹 *QUADRO "+Q.q+" – TOTAL DE CORRENTES*\n"+fasesTxt(Q.qt,Q.qtem); });
+  if(cor.q>1) t+="\n🔥 *TOTAL GERAL*\n"+fasesTxt(S.tot,S.tem);
   return t;
 }
 function blocoCor(){ const c=txtCor(); if(!c) return "";
