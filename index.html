@@ -174,6 +174,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .pend button{font:inherit;text-align:left;background:transparent;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);color:inherit;padding:8px 0;cursor:pointer;font-weight:600}
 .ger{border-radius:10px;padding:10px 12px;font-weight:600;display:flex;flex-direction:column;gap:3px}
 .ger.ok{background:var(--ok-bg);color:var(--ok)} .ger.at{background:#fff4d6;color:#8a5a00} .ger.ruim{background:var(--miss-bg);color:var(--miss)}
+.cor-bloco{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;background:color-mix(in srgb,var(--surface) 60%,transparent)}
+.cor-qt{font-family:var(--display);font-weight:700;font-size:1.15rem;text-transform:uppercase;letter-spacing:.03em}
 .cor-tot{font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 
@@ -185,7 +187,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h05</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h15</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -315,7 +317,7 @@ function itens(){
   const L=LISTAS[tipo], out=[], multi=(tipo==="bt"||tipo==="em")&&nEnt()>1; let pos=false;
   L.forEach((n,i)=>{
     if(multi && /^Corrente fase [RST]$/.test(n)){
-      if(!pos){ pos=true; for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++) out.push({n:"Corrente Q"+q+" · entrada "+e,k:tipo+"-c"+q+"-"+e}); }
+      if(!pos){ pos=true; for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++) out.push({n:"Corrente quadro "+q+" · entrada "+e,k:tipo+"-c"+q+"-"+e}); }
       return; }
     out.push({n,k:tipo+"-"+i});
   });
@@ -523,25 +525,34 @@ const FASES=["R","S","T","N"];
 function corNum(v){ const x=parseFloat(String(v==null?"":v).replace(",",".").replace(/[^\d.]/g,"")); return isNaN(x)?null:x; }
 function corFmt(x){ return (Math.round(x*10)/10).toLocaleString("pt-BR"); }
 function corSalvar(){ salvar("correntes",{q:cor.q,ent:cor.ent,v:cor.v,vt:cor.vt}); marcarInicio(); }
+const fA=x=>corFmt(x)+" A";
+function linha(tot,tem){ return FASES.filter(f=>tem[f]).map(f=>f+" "+fA(tot[f])).join(" | "); }
 function corSomas(){
-  const lin=[], tot={R:0,S:0,T:0,N:0}, tem={};
-  for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++){
-    const v=cor.v[q+"-"+e]||{}, parts=[];
-    FASES.forEach(f=>{ const x=corNum(v[f]); if(x!=null){ parts.push(f+" "+corFmt(x)); tot[f]+=x; tem[f]=1; } });
-    if(parts.length) lin.push({rot:"Q"+q+"·E"+e, t:parts.join(" | ")});
+  const quadros=[], tot={R:0,S:0,T:0,N:0}, tem={};
+  for(let q=1;q<=cor.q;q++){
+    const qt={R:0,S:0,T:0,N:0}, qtem={}, ents=[];
+    for(let e=1;e<=(cor.ent[q-1]||1);e++){
+      const v=cor.v[q+"-"+e]||{}, et={}, etem={};
+      FASES.forEach(f=>{ const x=corNum(v[f]); if(x!=null){ et[f]=x; etem[f]=1; qt[f]+=x; qtem[f]=1; tot[f]+=x; tem[f]=1; } });
+      if(Object.keys(etem).length) ents.push({e,t:linha(et,etem)});
+    }
+    quadros.push({q,n:cor.ent[q-1]||1,ents,total:linha(qt,qtem)});
   }
-  const total=FASES.filter(f=>tem[f]).map(f=>f+" "+corFmt(tot[f])).join(" | ");
-  return {lin,total,tot,tem};
+  return {quadros,total:linha(tot,tem),tot,tem};
 }
 function txtCor(){
-  const {lin,total}=corSomas(); if(!lin.length) return "";
-  if(nEnt()===1) return "⚡ Correntes: "+lin[0].t+" A\n";
-  let t="⚡ CORRENTES MEDIDAS ("+cor.q+(cor.q>1?" quadros, ":" quadro, ")+nEnt()+" entradas)\n";
-  lin.forEach(l=>t+="├ "+l.rot+": "+l.t+" A\n");
-  return t+"└ TOTAL: "+total+" A\n";
+  const {quadros,total}=corSomas(); if(!total) return "";
+  if(nEnt()===1) return "⚡ *CORRENTES:* "+total+"\n";
+  let t="⚡ *CORRENTES MEDIDAS*\n";
+  quadros.forEach(Q=>{ if(!Q.total) return;
+    t+="🔹 *QUADRO "+Q.q+" – TOTAL:* "+Q.total+"\n";
+    if(Q.n>1) Q.ents.forEach((E,i)=>t+=(i===Q.ents.length-1?"└ ":"├ ")+"Entrada "+E.e+": "+E.t+"\n");
+  });
+  if(cor.q>1) t+="✅ *TOTAL GERAL:* "+total+"\n";
+  return t;
 }
 function txtGer(){ const a=analiseGer(); if(!a||!a.kva) return "";
-  return "📊 Maior fase: "+corFmt(a.Imax)+" A = "+Math.round(a.pct)+"% do gerador ("+a.kva+" kVA, "+a.V+" V)"+(a.pct>100?" 🔴":a.pct>80?" 🟡":" 🟢")+"\n🧵 Cabos 120 mm²: "+a.cabG+" por fase"+(a.N>0?" + "+Math.ceil(a.cabG/2)+" neutro":"")+" (nominal do gerador)\n"; }
+  return "📊 Maior fase: "+fA(a.Imax)+" = "+Math.round(a.pct)+"% do gerador ("+a.kva+" kVA, "+a.V+" V)"+(a.pct>100?" 🔴":a.pct>80?" 🟡":" 🟢")+"\n🧵 Cabos 120 mm²: "+a.cabG+" por fase"+(a.N>0?" + "+Math.ceil(a.cabG/2)+" neutro":"")+" (nominal do gerador)\n"; }
 function analiseGer(){
   const {tot,tem}=corSomas(), kva=+$("f-kva").value||0, V=+cor.vt||220;
   if(!(tem.R||tem.S||tem.T)) return null;
@@ -552,14 +563,15 @@ function analiseGer(){
   return {Imax,cabC,kva,In,pct,cabG,gMin,V,N:tem.N?tot.N:0};
 }
 function corTotal(){ const el=$("c-tot"); if(!el) return; const {total}=corSomas();
-  el.hidden=nEnt()<2||!total; el.textContent="Total por fase: "+total+" A";
+  const S=corSomas(); S.quadros.forEach(Q=>{ const x=$("c-qt-"+Q.q); if(x){ x.hidden=!Q.total; x.textContent="Total do quadro "+Q.q+": "+Q.total; } });
+  el.hidden=cor.q<2||!total; el.textContent="Total geral: "+total;
   const g=$("c-ger"), a=analiseGer(); if(!g) return;
   if(!a){ g.hidden=true; return; } g.hidden=false;
   let cls,l1;
   if(!a.kva){ cls="at"; l1="Escolha o gerador (kVA) para conferir a carga."; }
-  else if(a.pct>100){ cls="ruim"; l1="🔴 Maior fase "+corFmt(a.Imax)+" A passa da nominal do gerador de "+a.kva+" kVA ("+corFmt(a.In)+" A em "+a.V+" V). Precisa de pelo menos "+a.gMin+" kVA."; }
-  else if(a.pct>80){ cls="at"; l1="🟡 Maior fase "+corFmt(a.Imax)+" A = "+Math.round(a.pct)+"% do gerador de "+a.kva+" kVA. Pouca folga: o ideal é até 80% ("+a.gMin+" kVA ou mais)."; }
-  else { cls="ok"; l1="🟢 Maior fase "+corFmt(a.Imax)+" A = "+Math.round(a.pct)+"% do gerador de "+a.kva+" kVA ("+corFmt(a.In)+" A em "+a.V+" V)."; }
+  else if(a.pct>100){ cls="ruim"; l1="🔴 Maior fase "+fA(a.Imax)+" passa da nominal do gerador de "+a.kva+" kVA ("+fA(a.In)+" em "+a.V+" V). Precisa de pelo menos "+a.gMin+" kVA."; }
+  else if(a.pct>80){ cls="at"; l1="🟡 Maior fase "+fA(a.Imax)+" = "+Math.round(a.pct)+"% do gerador de "+a.kva+" kVA. Pouca folga: o ideal é até 80% ("+a.gMin+" kVA ou mais)."; }
+  else { cls="ok"; l1="🟢 Maior fase "+fA(a.Imax)+" = "+Math.round(a.pct)+"% do gerador de "+a.kva+" kVA ("+fA(a.In)+" em "+a.V+" V)."; }
   let h="<span></span><span>Cabos 120 mm² pela carga: "+a.cabC+" por fase"+(a.kva?" · pela nominal do gerador: "+a.cabG+" por fase":"")+"</span>";
   if(a.N>0) h+="<span>Neutro: "+Math.ceil((a.kva?a.cabG:a.cabC)/2)+" cabo(s) (1 a cada 2 por fase)</span>";
   g.className="ger "+cls; g.innerHTML=h; g.firstChild.textContent=l1; }
@@ -568,10 +580,13 @@ function renderCor(){
   const box=$("box-cor"); box.hidden=!(tipo==="bt"||tipo==="em"); if(box.hidden) return;
   let h='<label>⚡ Correntes medidas (A)</label><div class="cor-q">Tensão entre fases <select id="c-vt" aria-label="Tensão entre fases">'+["220","380","440"].map(v=>'<option value="'+v+'"'+(v===cor.vt?" selected":"")+">"+v+" V</option>").join("")+'</select></div><div class="cor-q">Quadros <select id="c-q" aria-label="Quantos quadros">'+opcoes(4,cor.q)+'</select></div>';
   for(let q=1;q<=cor.q;q++) h+='<div class="cor-q">Quadro '+q+' · entradas <select data-qe="'+q+'" aria-label="Entradas do quadro '+q+'">'+opcoes(4,cor.ent[q-1]||1)+'</select></div>';
-  h+='<div class="cor-lin"><span></span>'+FASES.map(f=>'<span class="cor-cab">'+f+(f==="N"?" (se tiver)":"")+'</span>').join("")+'</div>';
-  for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++){
-    const id=q+"-"+e, v=cor.v[id]||{};
-    h+='<div class="cor-lin"><b>Q'+q+'·E'+e+'</b>'+FASES.map(f=>'<input inputmode="decimal" data-ce="'+id+'" data-f="'+f+'" aria-label="Quadro '+q+' entrada '+e+' fase '+f+'" value="'+String(v[f]||"").replace(/"/g,"")+'">').join("")+'</div>';
+  for(let q=1;q<=cor.q;q++){
+    h+='<div class="cor-bloco"><div class="cor-qt">Quadro '+q+'</div><div class="cor-lin"><span></span>'+FASES.map(f=>'<span class="cor-cab">'+f+(f==="N"?" (se tiver)":"")+'</span>').join("")+'</div>';
+    for(let e=1;e<=(cor.ent[q-1]||1);e++){
+      const id=q+"-"+e, v=cor.v[id]||{};
+      h+='<div class="cor-lin"><b>Ent. '+e+'</b>'+FASES.map(f=>'<input inputmode="decimal" data-ce="'+id+'" data-f="'+f+'" aria-label="Quadro '+q+' entrada '+e+' fase '+f+' em ampere" value="'+String(v[f]||"").replace(/"/g,"")+'">').join("")+'</div>';
+    }
+    h+='<div class="cor-tot" id="c-qt-'+q+'" hidden></div></div>';
   }
   h+='<div class="cor-tot" id="c-tot" hidden></div><div class="ger" id="c-ger" hidden></div><p class="note">Mais de uma entrada: as fotos de corrente viram 1 foto por entrada (alicate em qualquer fase). Os valores vão digitados no relatório.</p>';
   box.innerHTML=h; corTotal();
@@ -614,7 +629,7 @@ function pendencias(){
   if(tipo==="bt"||tipo==="em"){
     if(vazio("f-metr")) P.push(["📏 Metragem de cabos","f-metr"]);
     for(let q=1;q<=cor.q;q++) for(let e=1;e<=(cor.ent[q-1]||1);e++){ const v=cor.v[q+"-"+e]||{};
-      const f=["R","S","T"].filter(x=>corNum(v[x])==null); if(f.length) P.push(["⚡ Corrente Q"+q+"·E"+e+": falta "+f.join(", "),"box-cor"]); }
+      const f=["R","S","T"].filter(x=>corNum(v[x])==null); if(f.length) P.push(["⚡ Corrente quadro "+q+" entrada "+e+": falta "+f.join(", "),"box-cor"]); }
     const a=analiseGer(); if(a&&a.kva&&a.pct>100) P.push(["🔴 Gerador pequeno para a carga ("+Math.round(a.pct)+"%)","box-cor"]);
   }
   if(tipo==="mt"&&!desm) P.push(["⚠️ Eletrocentro desmembrado? (SIM/NÃO)","box-desm"]);
