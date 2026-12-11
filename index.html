@@ -179,6 +179,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .cor-head small{display:block;font-family:var(--body);font-weight:600;font-size:.8rem;letter-spacing:0;text-transform:none}
 .cor-box .cor-tot{font-size:1.05rem;border:2px solid var(--fg)}
 .cor-box #c-tot{background:var(--fg);color:var(--bg);font-size:1.15rem}
+.passo{display:inline-flex;align-items:center;gap:0;margin-left:auto;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.passo button{font:inherit;font-weight:700;font-size:1.4rem;width:52px;height:46px;border:0;background:transparent;color:var(--fg);cursor:pointer}
+.passo button:active{background:var(--accent)}
+.passo b{min-width:2.4em;text-align:center;font-family:var(--display);font-size:1.4rem}
+.cor-q{justify-content:space-between}
 .cor-bloco{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;background:color-mix(in srgb,var(--surface) 60%,transparent)}
 .cor-qt{font-family:var(--display);font-weight:700;font-size:1.15rem;text-transform:uppercase;letter-spacing:.03em}
 .cor-tot{font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -192,7 +197,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h45</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h50</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -572,11 +577,16 @@ function corTotal(){ const el=$("c-tot"); if(!el) return; const {total}=corSomas
   el.hidden=cor.q<2||!total; el.textContent="Total geral: "+total;
   const g=$("c-ger"), a=analiseGer(); if(!g) return;
   if(!a){ g.hidden=true; return; } g.hidden=false; g.className="ger at"; g.textContent="📊 Maior fase: "+fA(a.Imax); }
+function passo(t,q,v,nome){ return '<span class="passo"><button type="button" data-st="'+t+'" data-qi="'+q+'" data-d="-1" aria-label="Menos '+nome+'">−</button><b>'+v+'</b><button type="button" data-st="'+t+'" data-qi="'+q+'" data-d="1" aria-label="Mais '+nome+'">+</button></span>'; }
+$("box-cor").addEventListener("click",e=>{ const b=e.target.closest("[data-st]"); if(!b) return; const d=+b.dataset.d;
+  if(b.dataset.st==="q"){ cor.q=Math.max(1,Math.min(20,cor.q+d)); while(cor.ent.length<cor.q) cor.ent.push(1); }
+  else { const i=+b.dataset.qi-1; cor.ent[i]=Math.max(1,Math.min(10,(cor.ent[i]||1)+d)); }
+  corSalvar(); render(); });
 function opcoes(n,sel){ let h=""; for(let i=1;i<=n;i++) h+='<option value="'+i+'"'+(i===sel?" selected":"")+">"+i+"</option>"; return h; }
 function renderCor(){
   const box=$("box-cor"); box.hidden=!(tipo==="bt"||tipo==="em"); if(box.hidden) return;
-  let h='<div class="cor-head">⚡ CORRENTES MEDIDAS <small>base do gerador e dos cabos</small></div><div class="cor-q">Quadros <select id="c-q" aria-label="Quantos quadros">'+opcoes(4,cor.q)+'</select></div>';
-  for(let q=1;q<=cor.q;q++) h+='<div class="cor-q">Quadro '+q+' · entradas <select data-qe="'+q+'" aria-label="Entradas do quadro '+q+'">'+opcoes(4,cor.ent[q-1]||1)+'</select></div>';
+  let h='<div class="cor-head">⚡ CORRENTES MEDIDAS <small>base do gerador e dos cabos</small></div><div class="cor-q">Quadros '+passo("q",0,cor.q,"quadros")+'</div>';
+  for(let q=1;q<=cor.q;q++) h+='<div class="cor-q">Quadro '+q+' · entradas '+passo("e",q,cor.ent[q-1]||1,"entradas do quadro "+q)+'</div>';
   for(let q=1;q<=cor.q;q++){
     h+='<div class="cor-bloco"><div class="cor-qt">Quadro '+q+'</div><div class="cor-lin"><span></span>'+FASES.map(f=>'<span class="cor-cab">'+f+'</span>').join("")+'</div>';
     for(let e=1;e<=(cor.ent[q-1]||1);e++){
