@@ -197,7 +197,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 <div class="wrap">
   <header>
     <h1>Fotos da visita</h1>
-    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h50</p>
+    <p style="font-size:.75rem;margin:2px 0 0">Versão 10/12 · 23h55</p>
     <p>Em cada quadro: Câmera para tirar na hora, Galeria para usar uma foto já salva (editada). Quadro vermelho = foto que falta.</p>
   </header>
 
@@ -562,21 +562,21 @@ function blocoCor(){ const c=txtCor(); if(!c) return "";
   const L="▬▬▬▬▬▬▬▬▬▬▬▬";
   return "\n"+L+"\n🚨⚡ *CORRENTES MEDIDAS* ⚡🚨\n"+L+"\n"+c+txtGer()+L+"\n"; }
 function txtGer(){ const a=analiseGer(); if(!a) return "";
-  return "\n📊 *MAIOR FASE: "+fA(a.Imax)+"*\n"; }
+  return "\n📊 *MAIOR FASE: "+a.fMax+" – "+fA(a.Imax)+"*\n"; }
 function analiseGer(){
   const {tot,tem}=corSomas(), kva=+$("f-kva").value||0, V=220;
   if(!(tem.R||tem.S||tem.T)) return null;
-  const Imax=Math.max(tem.R?tot.R:0,tem.S?tot.S:0,tem.T?tot.T:0), cabC=Math.max(1,Math.ceil(Imax/322-1e-9));
-  if(!kva) return {Imax,cabC,kva:0,N:tem.N?tot.N:0};
+  const Imax=Math.max(tem.R?tot.R:0,tem.S?tot.S:0,tem.T?tot.T:0), fMax=FASES.filter(f=>tem[f]&&Math.abs(tot[f]-Imax)<1e-9).join(" e "), cabC=Math.max(1,Math.ceil(Imax/322-1e-9));
+  if(!kva) return {Imax,fMax,cabC,kva:0,N:tem.N?tot.N:0};
   const In=kva*1000/(Math.sqrt(3)*V), pct=Imax/In*100, cabG=Math.max(1,Math.ceil(In/322-1e-9));
   const gMin=Math.ceil(Math.sqrt(3)*V*Imax/1000/0.8);
-  return {Imax,cabC,kva,In,pct,cabG,gMin,V,N:tem.N?tot.N:0};
+  return {Imax,fMax,cabC,kva,In,pct,cabG,gMin,V,N:tem.N?tot.N:0};
 }
 function corTotal(){ const el=$("c-tot"); if(!el) return; const {total}=corSomas();
   const S=corSomas(); S.quadros.forEach(Q=>{ const x=$("c-qt-"+Q.q); if(x){ x.hidden=!Q.total; x.textContent="Total do quadro "+Q.q+": "+Q.total; } });
   el.hidden=cor.q<2||!total; el.textContent="Total geral: "+total;
   const g=$("c-ger"), a=analiseGer(); if(!g) return;
-  if(!a){ g.hidden=true; return; } g.hidden=false; g.className="ger at"; g.textContent="📊 Maior fase: "+fA(a.Imax); }
+  if(!a){ g.hidden=true; return; } g.hidden=false; g.className="ger at"; g.textContent="📊 Maior fase: "+a.fMax+" – "+fA(a.Imax); }
 function passo(t,q,v,nome){ return '<span class="passo"><button type="button" data-st="'+t+'" data-qi="'+q+'" data-d="-1" aria-label="Menos '+nome+'">−</button><b>'+v+'</b><button type="button" data-st="'+t+'" data-qi="'+q+'" data-d="1" aria-label="Mais '+nome+'">+</button></span>'; }
 $("box-cor").addEventListener("click",e=>{ const b=e.target.closest("[data-st]"); if(!b) return; const d=+b.dataset.d;
   if(b.dataset.st==="q"){ cor.q=Math.max(1,Math.min(20,cor.q+d)); while(cor.ent.length<cor.q) cor.ent.push(1); }
