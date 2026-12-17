@@ -622,12 +622,6 @@ function blocoCor(){ const c=txtCor(); if(!c) return "";
   return c+txtGer()+TRACO+"\n"; }
 function txtGer(){ const a=analiseGer(); if(!a) return "";
   let t="\n📊 *MAIOR FASE: "+a.fMax+" – "+fA(a.Imax)+"*\n";
-  const g=sugestao(); if(!g||!g.ind) return t;
-  t+="⚡ *GERADOR INDICADO: "+g.ind+" kVA*\n";
-  t+="   "+(g.bi?"cliente bifásico · ":"")+g.vTxt+" · "+PICO[cor.pk].n.toLowerCase()+" (pico ×"+PICO[cor.pk].f+") · carga ~"+pc(g.ocInd)+"%\n";
-  if(g.esc&&g.esc!==g.ind) t+="   "+(g.esc<g.ind?"⚠️ ":"")+"Com o de "+g.esc+" kVA: carga ~"+pc(g.ocEsc)+"%"+(g.esc<g.ind?" (abaixo do indicado)":"")+"\n";
-  if(g.h>0) t+="⛽ Autonomia: ~"+hm(g.h)+" ("+corFmt(g.disp)+" L, ~"+corFmt(g.lh)+" L/h)\n";
-  if(g.hr>0&&g.lh>0) t+="⛽ Para "+corFmt(g.hr)+" h: ~"+Math.ceil(g.lh*g.hr)+" L de diesel\n";
   return t; }
 /* ---------- gerador indicado e autonomia (mesma conta do app GERADOR) ---------- */
 const FROTA=[10,20,25,30,40,45,50,55,60,65,75,80,85,90,100,105,115,125,140,150,165,180,200,230,250,260,275,300,330,350,375,400,415,450,500,550,600,650,700,750,800,850,900,940];
