@@ -270,7 +270,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     </div>
     <div class="metr3" id="box-mat" style="grid-column:1/-1">
       <label>🔩 Parafusos p/ emenda<input id="f-paraf" type="text" inputmode="numeric" placeholder="Qtd."></label>
-      <label>🔌 Cabos adicionais<input id="f-cabos" type="text" inputmode="numeric" placeholder="Qtd."></label>
+      <label>🔌 Total de cabos<input id="f-cabos" type="text" inputmode="numeric" placeholder="Qtd."></label>
       <label>🧱 Passa-cabos<input id="f-passa" type="text" inputmode="numeric" placeholder="Qtd."></label>
     </div>
     <div class="metr-box cor-box" id="box-cor" style="grid-column:1/-1"></div>
@@ -727,7 +727,7 @@ function resumo(){
     const det=$("f-metr-det").value.trim();
     if(me) t+="📏 Metragem de cabos até o quadro: "+me+" m"+(det?" ("+det+")":"")+"\n";
     if(pa) t+="🔩 Parafusos p/ emenda: "+pa+"\n";
-    if(ca) t+="🔌 Cabos adicionais: "+ca+"\n";
+    if(ca) t+="🔌 Total de cabos: "+ca+"\n";
     if(ps) t+="🧱 Passa-cabos: "+ps+"\n";
   }
   if(obst.length) t+="🚧 Obstáculos: "+obst.join(", ")+"\n";
@@ -787,12 +787,30 @@ function faixa(x,texto,y,w,h){
 /* Enviar: cópias otimizadas (3072 px, JPEG 88%), no máximo 10 por vez (limite do Chrome). Original fica guardado. */
 const envio=new Map(); // chave -> {b: blob original, f: File otimizado}
 let fila=Promise.resolve();
-function otimizar(b){
+/* marca d'água nas fotos de corrente: FASE R/S/T (+ quadro e entrada), para não precisar identificar */
+function rotuloCorrente(k){
+  let m=/-c(\d+)-(\d+)-([RST])$/.exec(k);
+  if(m) return {t:"FASE "+m[3], sub:(cor.q>1?"QUADRO "+m[1]+" · ":"")+"ENTRADA "+m[2]};
+  const it=itens().find(x=>x.k===k); m=it&&/^Corrente fase ([RST])$/.exec(it.n);
+  return m?{t:"FASE "+m[1],sub:""}:null;
+}
+function marcaDagua(x,W,H,r){
+  const fs=Math.round(Math.max(28,Math.min(W,H)*0.075)), fs2=Math.round(fs*0.5), pad=Math.round(fs*0.4), m=Math.round(Math.min(W,H)*0.03);
+  x.font="bold "+fs+"px Arial"; let w=x.measureText("⚡ "+r.t).width;
+  if(r.sub){ x.font="bold "+fs2+"px Arial"; w=Math.max(w,x.measureText(r.sub).width); }
+  const bw=w+pad*2, bh=fs+pad*2+(r.sub?fs2+pad*0.5:0), bx=m, by=H-m-bh;
+  x.fillStyle="rgba(0,0,0,.6)"; x.beginPath(); if(x.roundRect) x.roundRect(bx,by,bw,bh,fs*0.25); else x.rect(bx,by,bw,bh); x.fill();
+  x.fillStyle="#ffd60a"; x.fillRect(bx,by,Math.max(6,fs*0.12),bh);
+  x.textBaseline="top"; x.fillStyle="#ffffff"; x.font="bold "+fs+"px Arial"; x.fillText("⚡ "+r.t,bx+pad,by+pad);
+  if(r.sub){ x.fillStyle="#ffd60a"; x.font="bold "+fs2+"px Arial"; x.fillText(r.sub,bx+pad,by+pad+fs+pad*0.5); }
+  x.textBaseline="alphabetic";
+}
+function otimizar(b,rot){
   return new Promise(res=>{
     const url=URL.createObjectURL(b), im=new Image();
     im.onload=()=>{ const max=3072, s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
       const c=document.createElement("canvas"); c.width=Math.round(im.naturalWidth*s); c.height=Math.round(im.naturalHeight*s);
-      c.getContext("2d").drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      const cx=c.getContext("2d"); cx.drawImage(im,0,0,c.width,c.height); if(rot) marcaDagua(cx,c.width,c.height,rot); URL.revokeObjectURL(url);
       c.toBlob(o=>{ c.width=c.height=0; res(o||b); },"image/jpeg",.88); };
     im.onerror=()=>{ URL.revokeObjectURL(url); res(b); };
     im.src=url;
@@ -800,10 +818,11 @@ function otimizar(b){
 }
 function prepararEnvio(){
   // prepara em segundo plano, uma foto por vez, para o botão já estar pronto na hora do toque
-  for(const [k,v] of envio){ if(blobs[k]!==v.b) envio.delete(k); }
+  const rotTxt=k=>{ const r=rotuloCorrente(k); return r?r.t+"|"+r.sub:""; };
+  for(const [k,v] of envio){ if(blobs[k]!==v.b||v.lab!==rotTxt(k)) envio.delete(k); }
   Object.keys(blobs).forEach(k=>{
-    if(envio.has(k)) return; const b=blobs[k]; const reg={b,f:null}; envio.set(k,reg);
-    fila=fila.then(async ()=>{ if(envio.get(k)!==reg) return; const o=await otimizar(b); reg.f=new File([o],"IMG_"+k+".jpg",{type:"image/jpeg"}); });
+    if(envio.has(k)) return; const b=blobs[k], rot=rotuloCorrente(k); const reg={b,f:null,lab:rotTxt(k)}; envio.set(k,reg);
+    fila=fila.then(async ()=>{ if(envio.get(k)!==reg) return; const o=await otimizar(b,rot); reg.f=new File([o],"IMG_"+k+".jpg",{type:"image/jpeg"}); });
   });
 }
 let restantes=[];
