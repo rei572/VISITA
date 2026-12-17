@@ -51,6 +51,7 @@ header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
 .sec{font-family:var(--display);font-weight:700;font-size:1.4rem;letter-spacing:.03em;text-transform:uppercase;margin:6px 0 0}
 .fields textarea{font:inherit;font-size:1rem;text-transform:none;letter-spacing:0;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;resize:vertical}
 .metr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metr-det:empty,.trena-msg:empty{display:none}
 .metr3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media (max-width:420px){.metr3{grid-template-columns:1fr}}
 .ocr{display:flex;flex-direction:column;gap:6px}
@@ -263,6 +264,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <label style="grid-column:1/-1">📞 Telefone do responsável<input id="f-resp-tel" type="tel" inputmode="numeric" placeholder="(11) 91234-5678"></label>
     <label hidden style="grid-column:1/-1">🤝 Viabilizador<input id="f-viab" type="text" placeholder="Nome do viabilizador"></label>
     <label hidden style="grid-column:1/-1">📞 Telefone do viabilizador<input id="f-viab-tel" type="tel" inputmode="numeric" placeholder="(11) 91234-5678"></label>
+    <label id="box-kva" style="grid-column:1/-1">🔋 Gerador (kVA)<select id="f-kva"><option value="">Selecione…</option><option value="10">10 kVA</option><option value="20">20 kVA</option><option value="25">25 kVA</option><option value="30">30 kVA</option><option value="40">40 kVA</option><option value="45">45 kVA</option><option value="50">50 kVA</option><option value="55">55 kVA</option><option value="60">60 kVA</option><option value="65">65 kVA</option><option value="75">75 kVA</option><option value="80">80 kVA</option><option value="85">85 kVA</option><option value="90">90 kVA</option><option value="100">100 kVA</option><option value="105">105 kVA</option><option value="115">115 kVA</option><option value="125">125 kVA</option><option value="140">140 kVA</option><option value="150">150 kVA</option><option value="165">165 kVA</option><option value="180">180 kVA</option><option value="200">200 kVA</option><option value="230">230 kVA</option><option value="250">250 kVA</option><option value="260">260 kVA</option><option value="275">275 kVA</option><option value="300">300 kVA</option><option value="330">330 kVA</option><option value="350">350 kVA</option><option value="375">375 kVA</option><option value="400">400 kVA</option><option value="415">415 kVA</option><option value="450">450 kVA</option><option value="500">500 kVA</option><option value="550">550 kVA</option><option value="600">600 kVA</option><option value="650">650 kVA</option><option value="700">700 kVA</option><option value="750">750 kVA</option><option value="800">800 kVA</option><option value="850">850 kVA</option><option value="900">900 kVA</option><option value="940">940 kVA</option></select></label>
+    <div id="box-mat" style="grid-column:1/-1;display:flex;flex-direction:column;gap:10px">
+      <label>🔩 Parafusos p/ emenda<input id="f-paraf" type="text" inputmode="numeric" placeholder="Qtd."></label>
+    </div>
     <div style="grid-column:1/-1" id="box-metr" class="metr-box">
       <label for="f-metr">📏 Metragem de cabos até o quadro (m)</label>
       <div class="metr-linha">
@@ -270,16 +275,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
         <input id="f-metr" type="text" inputmode="decimal" placeholder="Ex.: 35">
         <button type="button" class="btn mini" id="metr-mais" aria-label="Mais 1 metro">+1</button>
       </div>
-      <div class="medir-btns">
+      <div class="medir-btns" hidden>
         <button type="button" class="btn" id="mapa-btn">🗺️ Medir no mapa</button>
       </div>
       <span class="metr-det" id="metr-det"></span>
       <span class="trena-msg" id="trena-msg" aria-live="polite"></span>
       <input type="hidden" id="f-metr-det">
     </div>
-    <label id="box-kva" style="grid-column:1/-1">🔋 Gerador (kVA)<select id="f-kva"><option value="">Selecione…</option><option value="10">10 kVA</option><option value="20">20 kVA</option><option value="25">25 kVA</option><option value="30">30 kVA</option><option value="40">40 kVA</option><option value="45">45 kVA</option><option value="50">50 kVA</option><option value="55">55 kVA</option><option value="60">60 kVA</option><option value="65">65 kVA</option><option value="75">75 kVA</option><option value="80">80 kVA</option><option value="85">85 kVA</option><option value="90">90 kVA</option><option value="100">100 kVA</option><option value="105">105 kVA</option><option value="115">115 kVA</option><option value="125">125 kVA</option><option value="140">140 kVA</option><option value="150">150 kVA</option><option value="165">165 kVA</option><option value="180">180 kVA</option><option value="200">200 kVA</option><option value="230">230 kVA</option><option value="250">250 kVA</option><option value="260">260 kVA</option><option value="275">275 kVA</option><option value="300">300 kVA</option><option value="330">330 kVA</option><option value="350">350 kVA</option><option value="375">375 kVA</option><option value="400">400 kVA</option><option value="415">415 kVA</option><option value="450">450 kVA</option><option value="500">500 kVA</option><option value="550">550 kVA</option><option value="600">600 kVA</option><option value="650">650 kVA</option><option value="700">700 kVA</option><option value="750">750 kVA</option><option value="800">800 kVA</option><option value="850">850 kVA</option><option value="900">900 kVA</option><option value="940">940 kVA</option></select></label>
-    <div class="metr3" id="box-mat" style="grid-column:1/-1">
-      <label>🔩 Parafusos p/ emenda<input id="f-paraf" type="text" inputmode="numeric" placeholder="Qtd."></label>
+    <div id="box-mat2" style="grid-column:1/-1;display:flex;flex-direction:column;gap:10px">
       <label>🔌 Total de cabos<input id="f-cabos" type="text" inputmode="numeric" placeholder="Qtd."></label>
       <label>🧱 Passa-cabos<input id="f-passa" type="text" inputmode="numeric" placeholder="Qtd."></label>
     </div>
@@ -439,6 +442,7 @@ function render(){
   $("box-kva").hidden = tipo==="mt";
   $("box-mat").hidden = !(tipo==="bt"||tipo==="em");
   $("box-metr").hidden = !(tipo==="bt"||tipo==="em");
+  $("box-mat2").hidden = !(tipo==="bt"||tipo==="em");
   $("box-motivo").hidden = viab!=="nao";
   $("d-sim").setAttribute("aria-pressed",desm==="sim"); $("d-nao").setAttribute("aria-pressed",desm==="nao");
   renderCor(); renderObst();
