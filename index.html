@@ -866,12 +866,12 @@ let fila=Promise.resolve();
 /* marca d'água nas fotos de corrente: FASE R/S/T (+ quadro e entrada), para não precisar identificar */
 function rotuloCorrente(k){
   let m=/-c(\d+)-(\d+)-([RST])$/.exec(k);
-  if(m) return {t:"FASE "+m[3], sub:(cor.q>1?"QUADRO "+m[1]+" · ":"")+"ENTRADA "+m[2]};
+  if(m) return {t:"A – FASE "+m[3], sub:(cor.q>1?"QUADRO "+m[1]+" · ":"")+"ENTRADA "+m[2]};
   const it=itens().find(x=>x.k===k); if(!it) return null;
   if(it.n==="Tensão entre fases") return {t:"TENSÃO ENTRE FASES",sub:""};
   if(it.n==="Tensão fase-neutro") return {t:"TENSÃO FASE-NEUTRO",sub:""};
   m=/^Corrente fase ([RST])$/.exec(it.n);
-  return m?{t:"FASE "+m[1],sub:""}:null;
+  return m?{t:"A – FASE "+m[1],sub:""}:null;
 }
 function marcaDagua(x,W,H,r){
   let fs=Math.round(Math.max(28,Math.min(W,H)*0.075)); const m=Math.round(Math.min(W,H)*0.03);
