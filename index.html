@@ -193,6 +193,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .pend button{font:inherit;text-align:left;background:transparent;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent);color:inherit;padding:8px 0;cursor:pointer;font-weight:600}
 .ger{border-radius:10px;padding:10px 12px;font-weight:600;display:flex;flex-direction:column;gap:3px}
 .ger.ok{background:var(--ok-bg);color:var(--ok)} .ger.at{background:#fff4d6;color:#8a5a00} .ger.ruim{background:var(--miss-bg);color:var(--miss)}
+.gseg{display:flex;gap:6px;flex-wrap:wrap}
+.gseg button{flex:1;min-width:0;font:inherit;font-weight:700;font-size:.9rem;padding:9px 6px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;line-height:1.15}
+.gseg button small{display:block;font-weight:500;font-size:.72rem;opacity:.8}
+.gseg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.glbl{font-weight:700;font-size:.85rem;margin-top:4px}
+.ger big{font-size:1.5rem;font-weight:800;line-height:1.1}
+.ger small{font-weight:500;font-size:.85rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.g3 label{font-size:.8rem;font-weight:700;display:flex;flex-direction:column;gap:3px}
+.g3 input{font:inherit;font-size:1rem;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);min-width:0}
 .cor-box{border:3px solid var(--accent);border-radius:14px;padding:0 12px 12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));gap:8px}
 .cor-head{margin:0 -12px 4px;padding:10px 12px;background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-weight:700;font-size:1.45rem;letter-spacing:.04em;border-radius:10px 10px 0 0;line-height:1.1}
 .cor-head small{display:block;font-family:var(--body);font-weight:600;font-size:.8rem;letter-spacing:0;text-transform:none}
@@ -238,7 +248,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 
   <h2 class="sec">Relatório da visita</h2>
   <div class="fields">
-    <label id="box-kva" style="grid-column:1/-1">🔋 Gerador (kVA)<select id="f-kva"><option value="">Selecione…</option><option value="20">20 kVA</option><option value="25">25 kVA</option><option value="30">30 kVA</option><option value="40">40 kVA</option><option value="45">45 kVA</option><option value="50">50 kVA</option><option value="55">55 kVA</option><option value="60">60 kVA</option><option value="65">65 kVA</option><option value="75">75 kVA</option><option value="80">80 kVA</option><option value="85">85 kVA</option><option value="90">90 kVA</option><option value="100">100 kVA</option><option value="105">105 kVA</option><option value="115">115 kVA</option><option value="125">125 kVA</option><option value="140">140 kVA</option><option value="150">150 kVA</option><option value="165">165 kVA</option><option value="180">180 kVA</option><option value="200">200 kVA</option><option value="230">230 kVA</option><option value="250">250 kVA</option><option value="260">260 kVA</option><option value="275">275 kVA</option><option value="300">300 kVA</option><option value="330">330 kVA</option><option value="350">350 kVA</option><option value="375">375 kVA</option><option value="400">400 kVA</option><option value="415">415 kVA</option><option value="450">450 kVA</option><option value="500">500 kVA</option><option value="550">550 kVA</option><option value="600">600 kVA</option><option value="650">650 kVA</option><option value="700">700 kVA</option><option value="750">750 kVA</option><option value="800">800 kVA</option><option value="850">850 kVA</option><option value="900">900 kVA</option><option value="940">940 kVA</option></select></label>
+    <label id="box-kva" style="grid-column:1/-1">🔋 Gerador (kVA)<select id="f-kva"><option value="">Selecione…</option><option value="10">10 kVA</option><option value="20">20 kVA</option><option value="25">25 kVA</option><option value="30">30 kVA</option><option value="40">40 kVA</option><option value="45">45 kVA</option><option value="50">50 kVA</option><option value="55">55 kVA</option><option value="60">60 kVA</option><option value="65">65 kVA</option><option value="75">75 kVA</option><option value="80">80 kVA</option><option value="85">85 kVA</option><option value="90">90 kVA</option><option value="100">100 kVA</option><option value="105">105 kVA</option><option value="115">115 kVA</option><option value="125">125 kVA</option><option value="140">140 kVA</option><option value="150">150 kVA</option><option value="165">165 kVA</option><option value="180">180 kVA</option><option value="200">200 kVA</option><option value="230">230 kVA</option><option value="250">250 kVA</option><option value="260">260 kVA</option><option value="275">275 kVA</option><option value="300">300 kVA</option><option value="330">330 kVA</option><option value="350">350 kVA</option><option value="375">375 kVA</option><option value="400">400 kVA</option><option value="415">415 kVA</option><option value="450">450 kVA</option><option value="500">500 kVA</option><option value="550">550 kVA</option><option value="600">600 kVA</option><option value="650">650 kVA</option><option value="700">700 kVA</option><option value="750">750 kVA</option><option value="800">800 kVA</option><option value="850">850 kVA</option><option value="900">900 kVA</option><option value="940">940 kVA</option></select></label>
     <label style="grid-column:1/-1">📍 Endereço da viabilidade<input id="f-end" type="text" placeholder="Ex.: R. Jerônimo Dias Ribeiro, 308 – Jardim São Paulo"></label>
     <div class="ocr" style="grid-column:1/-1">
       <button type="button" class="btn" id="ler-end">🔎 Ler endereço da folha da viabilidade</button>
@@ -351,7 +361,7 @@ const LISTAS = {
 const NOMES = {bt:"B.T", mt:"M.T", em:"B.T EMERGENCIAL"};
 const CAMPOS = ["f-kva","f-end","f-princ","f-resp","f-resp-tel","f-viab","f-viab-tel","f-obs","f-metr","f-metr-det","f-paraf","f-cabos","f-passa","f-motivo"];
 let tipo = "bt";
-let cor = {q:1, ent:[1,1,1,1], v:{}, vt:"220"};
+let cor = {q:1, ent:[1,1,1,1], v:{}, vt:"220", pk:"1.5", tq:"", nv:"", hr:""};
 let obst = [];   // correntes medidas por quadro/entrada
 function nEnt(){ let n=0; for(let q=1;q<=cor.q;q++) n+=(cor.ent[q-1]||1); return n; }
 function itens(){
@@ -397,7 +407,7 @@ function carregarTudo(){
       if(!db) return res();
       const st=db.transaction("kv").objectStore("kv"); const req=st.openCursor();
       const migrar=[];
-      req.onsuccess=()=>{ const c=req.result; if(!c){ migrar.forEach(k=>salvar("foto:"+k,blobs[k])); return res(); } if(c){ if(c.key.startsWith("foto:")){ const k=c.key.slice(5); if(setFoto(k,c.value)) migrar.push(k); recuperadas++; } else if(c.key==="inicio") inicio=c.value||0; else if(c.key.startsWith("orig:")) origs[c.key.slice(5)]=c.value; else if(c.key.startsWith("marcas:")) marcas[c.key.slice(7)]=c.value||[]; else if(c.key==="tipo") tipo=c.value; else if(c.key==="correntes"){ const v=c.value||{}; if(v.q) cor.q=v.q; if(Array.isArray(v.ent)) cor.ent=v.ent; if(v.v) cor.v=v.v; if(v.vt) cor.vt=v.vt; if(Object.keys(cor.v).length) camposRecuperados++; } else if(c.key==="obst") obst=Array.isArray(c.value)?c.value:[]; else if(c.key==="viab") viab=c.value||""; else if(c.key==="desm") desm=c.value||""; else if(c.key.startsWith("campo:")){const el=$(c.key.slice(6)); if(el){ el.value=c.value; if(c.value) camposRecuperados++; }} c.continue(); } };
+      req.onsuccess=()=>{ const c=req.result; if(!c){ migrar.forEach(k=>salvar("foto:"+k,blobs[k])); return res(); } if(c){ if(c.key.startsWith("foto:")){ const k=c.key.slice(5); if(setFoto(k,c.value)) migrar.push(k); recuperadas++; } else if(c.key==="inicio") inicio=c.value||0; else if(c.key.startsWith("orig:")) origs[c.key.slice(5)]=c.value; else if(c.key.startsWith("marcas:")) marcas[c.key.slice(7)]=c.value||[]; else if(c.key==="tipo") tipo=c.value; else if(c.key==="correntes"){ const v=c.value||{}; if(v.q) cor.q=v.q; if(Array.isArray(v.ent)) cor.ent=v.ent; if(v.v) cor.v=v.v; if(v.vt) cor.vt=v.vt; ["pk","tq","nv","hr"].forEach(k=>{ if(v[k]!=null) cor[k]=v[k]; }); if(Object.keys(cor.v).length) camposRecuperados++; } else if(c.key==="obst") obst=Array.isArray(c.value)?c.value:[]; else if(c.key==="viab") viab=c.value||""; else if(c.key==="desm") desm=c.value||""; else if(c.key.startsWith("campo:")){const el=$(c.key.slice(6)); if(el){ el.value=c.value; if(c.value) camposRecuperados++; }} c.continue(); } };
       req.onerror=()=>res();
     }catch(e){ res(); }
   });
@@ -586,7 +596,7 @@ function fone(v){
 const FASES=["R","S","T"];
 function corNum(v){ const x=parseFloat(String(v==null?"":v).replace(",",".").replace(/[^\d.]/g,"")); return isNaN(x)?null:x; }
 function corFmt(x){ return (Math.round(x*10)/10).toLocaleString("pt-BR"); }
-function corSalvar(){ salvar("correntes",{q:cor.q,ent:cor.ent,v:cor.v,vt:cor.vt}); marcarInicio(); }
+function corSalvar(){ salvar("correntes",{q:cor.q,ent:cor.ent,v:cor.v,vt:cor.vt,pk:cor.pk,tq:cor.tq,nv:cor.nv,hr:cor.hr}); marcarInicio(); }
 const fA=x=>corFmt(x)+" A";
 function linha(tot,tem){ return FASES.filter(f=>tem[f]).map(f=>f+" "+fA(tot[f])).join(" | "); }
 function corSomas(){
@@ -611,7 +621,57 @@ const TRACO="- - - - - - - - - - - - - - -";
 function blocoCor(){ const c=txtCor(); if(!c) return "";
   return c+txtGer()+TRACO+"\n"; }
 function txtGer(){ const a=analiseGer(); if(!a) return "";
-  return "\n📊 *MAIOR FASE: "+a.fMax+" – "+fA(a.Imax)+"*\n"; }
+  let t="\n📊 *MAIOR FASE: "+a.fMax+" – "+fA(a.Imax)+"*\n";
+  const g=sugestao(); if(!g||!g.ind) return t;
+  t+="⚡ *GERADOR INDICADO: "+g.ind+" kVA*\n";
+  t+="   "+(g.bi?"cliente bifásico · ":"")+g.vTxt+" · "+PICO[cor.pk].n.toLowerCase()+" (pico ×"+PICO[cor.pk].f+") · carga ~"+pc(g.ocInd)+"%\n";
+  if(g.esc&&g.esc!==g.ind) t+="   "+(g.esc<g.ind?"⚠️ ":"")+"Com o de "+g.esc+" kVA: carga ~"+pc(g.ocEsc)+"%"+(g.esc<g.ind?" (abaixo do indicado)":"")+"\n";
+  if(g.h>0) t+="⛽ Autonomia: ~"+hm(g.h)+" ("+corFmt(g.disp)+" L, ~"+corFmt(g.lh)+" L/h)\n";
+  if(g.hr>0&&g.lh>0) t+="⛽ Para "+corFmt(g.hr)+" h: ~"+Math.ceil(g.lh*g.hr)+" L de diesel\n";
+  return t; }
+/* ---------- gerador indicado e autonomia (mesma conta do app GERADOR) ---------- */
+const FROTA=[10,20,25,30,40,45,50,55,60,65,75,80,85,90,100,105,115,125,140,150,165,180,200,230,250,260,275,300,330,350,375,400,415,450,500,550,600,650,700,750,800,850,900,940];
+const FR_PRIME=0.9;
+const PICO={"1.25":{n:"Sem motor",d:"loja, casa",f:"1,25"},"1.5":{n:"Condomínio",d:"elevador, bomba",f:"1,5"},"2":{n:"Motor pesado",d:"indústria",f:"2"}};
+const pc=x=>Math.round(x).toLocaleString("pt-BR");
+const hm=x=>Math.floor(x)+" h "+String(Math.round((x%1)*60)).padStart(2,"0")+" min";
+let tanques={}; try{ tanques=JSON.parse(localStorage.getItem("tanques-ger")||"{}")||{}; }catch(e){}
+function sugestao(){
+  const {tot,tem}=corSomas(); const vals=FASES.filter(f=>tem[f]).map(f=>tot[f]);
+  if(!vals.length) return null; const Imax=Math.max(...vals); if(!(Imax>0)) return null;
+  const bi=vals.filter(x=>x>0).length<3, V=cor.vt==="380"?380:220, pk=+cor.pk||1.5, lim=bi?0.45:0.8;
+  const s=Math.sqrt(3)*V*Imax/1000;                       // kVA que o gerador sente pela maior fase
+  const prime=Math.max(s/lim,s*pk), placa=Math.ceil(prime/FR_PRIME-1e-9);
+  const ind=FROTA.find(x=>x>=placa)||0, esc=+$("f-kva").value||0, ger=esc||ind;
+  const oc=k=>k?s/(k*FR_PRIME)*100:NaN;
+  // consumo pela carga real (soma das fases), como no app GERADOR
+  const soma=FASES.reduce((a,f)=>a+(tem[f]?tot[f]:0),0), kvaReal=V/Math.sqrt(3)*soma/1000;
+  const cg=ger?Math.min(1.1,kvaReal/(ger*FR_PRIME)):NaN;
+  const lh=ger?ger*FR_PRIME*0.8*(0.06+0.21*cg):NaN;
+  const tqDig=corNum(cor.tq), tq=tqDig!=null?tqDig:corNum(tanques[ger]);
+  const nvD=corNum(cor.nv), nv=nvD==null?100:Math.min(100,Math.max(0,nvD));
+  const disp=tq>0?tq*nv/100:NaN, h=disp>0&&lh>0?disp/lh:NaN;
+  return {Imax,bi,V,vTxt:V===380?"380/220 V":"220/127 V",s,prime,placa,ind,esc,ger,ocInd:oc(ind),ocEsc:oc(esc),limPct:lim*100,lh,tq,tqDig,nv,disp,h,hr:corNum(cor.hr)||0,acima:!ind};
+}
+function corSug(){
+  const el=$("c-sug"); if(!el) return; const g=sugestao(), us=$("c-usar"), au=$("c-aut");
+  ["tq","nv","hr"].forEach(k=>{ const i=$("g-"+k); if(i&&document.activeElement!==i) i.value=cor[k]||""; });
+  if(!g){ el.className="ger"; el.innerHTML="<small>Digite as correntes acima para ver o gerador.</small>"; us.hidden=true; au.textContent=""; return; }
+  if(g.acima){ el.className="ger ruim"; el.innerHTML="<big>Acima de 940 kVA</big><small>Precisa de "+pc(g.placa)+" kVA na placa: nenhum gerador da frota atende sozinho.</small>"; us.hidden=true; au.textContent=""; return; }
+  let h="<span>Gerador indicado</span><big>"+g.ind+" kVA</big><small>"+(g.bi?"Bifásico: corrente até 45% do gerador (proteção de desequilíbrio). ":"")+"Carga ~"+pc(g.ocInd)+"% dele · mínimo na placa "+pc(g.placa)+" kVA (prime "+pc(g.prime)+").</small>";
+  let c="ger ok";
+  if(g.esc&&g.esc!==g.ind){ const ruim=g.esc<g.ind; if(ruim) c="ger ruim";
+    h+="<small>"+(ruim?"⚠️ ":"")+"Escolhido no relatório: "+g.esc+" kVA · carga ~"+pc(g.ocEsc)+"%"+(ruim?" — menor que o indicado":"")+"</small>"; }
+  el.className=c; el.innerHTML=h;
+  us.hidden=g.esc===g.ind; us.textContent="Usar "+g.ind+" kVA no relatório";
+  const tqI=$("g-tq"); if(tqI) tqI.placeholder=tanques[g.ger]?"último: "+tanques[g.ger]:"Ex.: 400";
+  let a="";
+  if(g.lh>0) a+="Consumo estimado do "+g.ger+" kVA: ~"+corFmt(g.lh)+" L/h · 24 h: ~"+Math.ceil(g.lh*24)+" L\n";
+  if(g.h>0) a+="⛽ Aguenta ~"+hm(g.h)+" com "+corFmt(g.disp)+" L ("+pc(g.nv)+"% de "+corFmt(g.tq)+" L)\n";
+  else if(g.lh>0) a+="Digite o tanque para ver as horas.\n";
+  if(g.hr>0&&g.lh>0){ const L=Math.ceil(g.lh*g.hr); a+="Para "+corFmt(g.hr)+" h: ~"+L+" L"+(g.tq>0&&L>g.tq?" — mais que o tanque, vai precisar reabastecer":"")+"\n"; }
+  au.textContent=a.trim();
+}
 function analiseGer(){
   const {tot,tem}=corSomas(), kva=+$("f-kva").value||0, V=220;
   if(!(tem.R||tem.S||tem.T)) return null;
@@ -624,13 +684,29 @@ function analiseGer(){
 function corTotal(){ const el=$("c-tot"); if(!el) return; const {total}=corSomas();
   el.hidden=!total; el.textContent="Total geral: "+total;
   const g=$("c-ger"), a=analiseGer(); if(!g) return;
-  if(!a){ g.hidden=true; return; } g.hidden=false; g.className="ger at"; g.textContent="📊 Maior fase: "+a.fMax+" – "+fA(a.Imax); }
+  if(!a){ g.hidden=true; corSug(); return; } g.hidden=false; g.className="ger at"; g.textContent="📊 Maior fase: "+a.fMax+" – "+fA(a.Imax); corSug(); }
 function passo(t,q,v,nome){ return '<span class="passo"><button type="button" data-st="'+t+'" data-qi="'+q+'" data-d="-1" aria-label="Menos '+nome+'">−</button><b>'+v+'</b><button type="button" data-st="'+t+'" data-qi="'+q+'" data-d="1" aria-label="Mais '+nome+'">+</button></span>'; }
-$("box-cor").addEventListener("click",e=>{ const b=e.target.closest("[data-st]"); if(!b) return; const d=+b.dataset.d;
+$("box-cor").addEventListener("click",e=>{
+  const gv=e.target.closest("[data-gv]"); if(gv){ cor[gv.dataset.gv]=gv.dataset.v; corSalvar();
+    gv.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===gv)); atualizarPreview(); return; }
+  if(e.target.id==="c-usar"){ const g=sugestao(); if(g&&g.ind){ $("f-kva").value=String(g.ind); salvar("campo:f-kva",$("f-kva").value); atualizarPreview(); } return; }
+  const b=e.target.closest("[data-st]"); if(!b) return; const d=+b.dataset.d;
   if(b.dataset.st==="q"){ cor.q=Math.max(1,Math.min(20,cor.q+d)); while(cor.ent.length<cor.q) cor.ent.push(1); }
   else { const i=+b.dataset.qi-1; cor.ent[i]=Math.max(1,Math.min(10,(cor.ent[i]||1)+d)); }
   corSalvar(); render(); });
 function opcoes(n,sel){ let h=""; for(let i=1;i<=n;i++) h+='<option value="'+i+'"'+(i===sel?" selected":"")+">"+i+"</option>"; return h; }
+function segG(k,ops){ return '<div class="gseg">'+ops.map(([v,t,d])=>'<button type="button" data-gv="'+k+'" data-v="'+v+'" aria-pressed="'+(String(cor[k])===v)+'">'+t+(d?'<small>'+d+'</small>':'')+'</button>').join("")+'</div>'; }
+function uiGer(){
+  return '<div class="glbl">Tensão do cliente</div>'+segG("vt",[["220","220/127 V"],["380","380/220 V"]])+
+    '<div class="glbl">Tipo de cliente (pico de partida)</div>'+segG("pk",["1.25","1.5","2"].map(k=>[k,PICO[k].n,PICO[k].d+" · ×"+PICO[k].f]))+
+    '<div class="ger" id="c-sug"></div><button type="button" class="btn" id="c-usar" hidden></button>'+
+    '<div class="glbl">⛽ Autonomia</div><div class="g3">'+
+    '<label>Tanque (L)<input id="g-tq" data-g="tq" inputmode="decimal"></label>'+
+    '<label>Nível (%)<input id="g-nv" data-g="nv" inputmode="decimal" placeholder="100"></label>'+
+    '<label>Horas previstas<input id="g-hr" data-g="hr" inputmode="decimal" placeholder="opcional"></label></div>'+
+    '<div class="cor-tot" id="c-aut" style="white-space:pre-line;font-size:.95rem"></div>'+
+    '<p class="note">Mesma conta do app GERADOR: maior fase, prime = placa × 0,9, carga até 80% (bifásico 45%) e pico × fator do tipo de cliente. O consumo é estimado pela carga real (soma das fases). O tanque fica guardado para cada kVA.</p>';
+}
 function renderCor(){
   const box=$("box-cor"); box.hidden=!(tipo==="bt"||tipo==="em"); if(box.hidden) return;
   let h='<div class="cor-head">⚡ CORRENTES MEDIDAS <small>base do gerador e dos cabos</small></div><div class="cor-q">Quadros '+passo("q",0,cor.q,"quadros")+'</div>';
@@ -643,7 +719,7 @@ function renderCor(){
     }
     h+='<div class="cor-tot" id="c-qt-'+q+'" hidden></div></div>';
   }
-  h+='<div class="cor-tot" id="c-tot" hidden></div><div class="ger" id="c-ger" hidden></div><p class="note">Lá em cima, cada fase (R, S, T) ganha um quadrinho de foto para cada entrada. Mudou aqui, muda lá.</p>';
+  h+='<div class="cor-tot" id="c-tot" hidden></div><div class="ger" id="c-ger" hidden></div>'+uiGer()+'<p class="note">Lá em cima, cada fase (R, S, T) ganha um quadrinho de foto para cada entrada. Mudou aqui, muda lá.</p>';
   box.innerHTML=h; corTotal();
 }
 $("f-kva").addEventListener("change",()=>{ salvar("campo:f-kva",$("f-kva").value); atualizarPreview(); });
@@ -651,7 +727,11 @@ $("box-cor").addEventListener("change",e=>{ const el=e.target;
   if(el.id==="c-vt"){ cor.vt=el.value; corSalvar(); corTotal(); atualizarPreview(); }
   else if(el.id==="c-q"){ cor.q=+el.value; corSalvar(); render(); }
   else if(el.dataset.qe){ cor.ent[+el.dataset.qe-1]=+el.value; corSalvar(); render(); } });
-$("box-cor").addEventListener("input",e=>{ const el=e.target; if(!el.dataset.ce) return;
+$("box-cor").addEventListener("input",e=>{ const el=e.target;
+  if(el.dataset.g){ cor[el.dataset.g]=el.value; corSalvar();
+    if(el.dataset.g==="tq"){ const g=sugestao(), x=corNum(el.value); if(g&&g.ger&&x>0){ tanques[g.ger]=x; try{ localStorage.setItem("tanques-ger",JSON.stringify(tanques)); }catch(_){} } }
+    atualizarPreview(); return; }
+  if(!el.dataset.ce) return;
   (cor.v[el.dataset.ce]=cor.v[el.dataset.ce]||{})[el.dataset.f]=el.value; corSalvar(); corTotal(); atualizarPreview(); });
 /* ---------- obstáculos ---------- */
 const OBST=["Escada","Travessia de rua","Via movimentada","Calçada estreita","Acesso restrito ao quadro","Quadro longe","Sem espaço p/ gerador","Precisa passa-cabos"];
@@ -1140,7 +1220,7 @@ $("reset").onclick=()=>{ $("confirm").hidden=false; $("reset").hidden=true; };
 $("no").onclick=()=>{ $("confirm").hidden=true; $("reset").hidden=false; };
 $("yes").onclick=()=>{
   Object.keys(fotos).forEach(k=>{ salvar("foto:"+k,null); tirarFoto(k); }); inicio=0; salvar("inicio",null); $("recup").hidden=true;
-  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); cor={q:1,ent:[1,1,1,1],v:{},vt:"220"}; salvar("correntes",null); obst=[]; salvar("obst",null); renderObst(); setViab(""); setDesm(""); $("metr-det").textContent=""; mpPts=[]; if(mapa) mpDesenhar();
+  CAMPOS.forEach(id=>{ $(id).value=""; salvar("campo:"+id,null); }); cor={q:1,ent:[1,1,1,1],v:{},vt:"220",pk:"1.5",tq:"",nv:"",hr:""}; salvar("correntes",null); obst=[]; salvar("obst",null); renderObst(); setViab(""); setDesm(""); $("metr-det").textContent=""; mpPts=[]; if(mapa) mpDesenhar();
   $("confirm").hidden=true; $("reset").hidden=false; $("fallback").hidden=true; render(); toast("Pronto para nova visita.");
 };
 
