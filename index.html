@@ -867,11 +867,17 @@ let fila=Promise.resolve();
 function rotuloCorrente(k){
   let m=/-c(\d+)-(\d+)-([RST])$/.exec(k);
   if(m) return {t:"FASE "+m[3], sub:(cor.q>1?"QUADRO "+m[1]+" · ":"")+"ENTRADA "+m[2]};
-  const it=itens().find(x=>x.k===k); m=it&&/^Corrente fase ([RST])$/.exec(it.n);
+  const it=itens().find(x=>x.k===k); if(!it) return null;
+  if(it.n==="Tensão entre fases") return {t:"TENSÃO ENTRE FASES",sub:""};
+  if(it.n==="Tensão fase-neutro") return {t:"TENSÃO FASE-NEUTRO",sub:""};
+  m=/^Corrente fase ([RST])$/.exec(it.n);
   return m?{t:"FASE "+m[1],sub:""}:null;
 }
 function marcaDagua(x,W,H,r){
-  const fs=Math.round(Math.max(28,Math.min(W,H)*0.075)), fs2=Math.round(fs*0.5), pad=Math.round(fs*0.4), m=Math.round(Math.min(W,H)*0.03);
+  let fs=Math.round(Math.max(28,Math.min(W,H)*0.075)); const m=Math.round(Math.min(W,H)*0.03);
+  x.font="bold "+fs+"px Arial"; const w0=x.measureText("⚡ "+r.t).width;
+  if(w0+fs*0.8>W-2*m) fs=Math.max(14,Math.floor(fs*(W-2*m)/(w0+fs*0.8)));   // texto longo em foto em pé: diminui para caber
+  const fs2=Math.round(fs*0.5), pad=Math.round(fs*0.4);
   x.font="bold "+fs+"px Arial"; let w=x.measureText("⚡ "+r.t).width;
   if(r.sub){ x.font="bold "+fs2+"px Arial"; w=Math.max(w,x.measureText(r.sub).width); }
   const bw=w+pad*2, bh=fs+pad*2+(r.sub?fs2+pad*0.5:0), bx=m, by=H-m-bh;
